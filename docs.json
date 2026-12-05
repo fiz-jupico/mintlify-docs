@@ -134,7 +134,10 @@
           },
           {
             "group": "API Reference",
-            "openapi": "openapi.json"
+            "openapi": "openapi.json",
+            "pages": [
+              "AGENTS"
+            ]
           },
           {
             "group": "Resources",
