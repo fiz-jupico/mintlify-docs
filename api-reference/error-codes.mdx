@@ -61,6 +61,9 @@ These outcomes typically represent user-correctable or issuer-driven declines.
 | `200` | `tx_cc_declined_lost_card` | The card is reported lost. |
 | `200` | `tx_cc_declined_restricted_card` | The card is restricted. |
 | `200` | `tx_cc_declined_unsupported_card` | Unsupported card. |
+| `200` | `tx_cc_declined_no_such_issuer` | The card could not be processed because the issuer cannot be reached. Try another card. |
+| `200` | `tx_cc_declined_do_not_retry` | The transaction has been declined by the issuer. Do not retry. |
+| `200` | `tx_cc_declined_3ds_required` | The card is declined because requires 3DS authentication. |
 
 ## Card transaction errors
 
@@ -74,6 +77,7 @@ These outcomes typically represent user-correctable or issuer-driven declines.
 | `400` | `tx_cc_token_corrupted` | Credit card token corrupted; tokenize again. |
 | `400` | `tx_cc_token_not_found` | Credit card token not found. |
 | `400` | `tx_cc_already_voided` | Transaction already voided. |
+| `400` | `tx_cc_already_captured` | Transaction already captured. |
 | `400` | `tx_cc_not_found` | Transaction not found. |
 | `400` | `tx_cc_reversal_failed` | Reversal failed. |
 | `400` | `tx_cc_error` | Generic card transaction error. |
@@ -82,12 +86,16 @@ These outcomes typically represent user-correctable or issuer-driven declines.
 | `400` | `tx_cc_invalid_operation` | Operation is invalid for the related transaction. |
 | `400` | `tx_cc_already_refunded` | Transaction already refunded. |
 | `400` | `tx_cc_disputed` | Transaction disputed. |
+| `400` | `tx_cc_card_mismatch` | The card does not match the card used for the original transaction. |
+| `400` | `tx_cc_card_unverifiable` | The original transaction did not record enough card detail to verify the card. |
 | `400` | `tx_cc_void_unavailable` | Unable to void; related transaction expired after 25 minutes. |
 | `400` | `tx_cc_invalid_taxWithHold` | Parent and related transaction `taxWithHold` should match. |
 | `400` | `tx_cc_invalid_refund_taxAmountRelease` | Refund `taxAmountRelease` cannot exceed the parent transaction tax amount. |
 | `400` | `tx_cc_taxAmount_exceeded` | Tax amount exceeded. |
 | `400` | `tx_cc_retry` | Retry is allowed. |
 | `400` | `tx_cc_do_not_retry` | Do not retry. |
+| `400` | `tx_cc_oneTimeToken_expired` | One-time token expired. |
+| `400` | `tx_cc_oneTimeToken_already_used` | One-time token has already been used. |
 
 ## eCheck transaction errors
 
