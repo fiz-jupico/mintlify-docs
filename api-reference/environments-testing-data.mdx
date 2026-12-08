@@ -70,14 +70,46 @@ Sandbox declines and errors are triggered by specific amounts used with the dedi
 
 Send a sale or authorization with this token and one of the trigger amounts.
 
-| Amount | Result |
+### Declines
+
+Declines return HTTP `200` with `success: false`.
+
+| Amount | Code |
 | --- | --- |
 | `90.20` | `tx_cc_declined` |
-| `90.23` | `tx_cc_declined_insufficient_funds` |
+| `90.21` | `tx_cc_declined_referral_call_issuer` |
 | `90.22` | `tx_cc_declined_incorrect_cvc` |
-| `100.12` | `tx_cc_duplicate` |
-| `101.10` | `service_unavailable` (503) |
-| `101.11` | `internal_server_error` (500) |
+| `90.23` | `tx_cc_declined_insufficient_funds` |
+| `90.24` | `tx_cc_declined_do_not_honor` |
+| `90.25` | `tx_cc_declined_transaction_not_allowed` |
+| `90.26` | `tx_cc_declined_stolen_card` |
+| `90.27` | `tx_cc_declined_fraudulent` |
+| `90.28` | `tx_cc_declined_pick_up_card` |
+| `90.29` | `tx_cc_declined_incorrect_zip` |
+| `90.30` | `tx_cc_declined_incorrect_number` |
+| `90.31` | `tx_cc_declined_expired_card` |
+| `90.32` | `tx_cc_declined_amount_exeeded` |
+| `90.33` | `tx_cc_declined_incorrect_address` |
+| `90.34` | `tx_cc_declined_risk_profile` |
+| `90.36` | `tx_cc_declined_restricted_card` |
+| `90.37` | `tx_cc_declined_do_not_retry` |
+| `90.38` | `tx_cc_declined_3ds_required` |
+| `90.39` | `tx_cc_declined_no_such_issuer` |
+
+### Errors
+
+| Amount | HTTP | Code |
+| --- | --- | --- |
+| `100.12` | `400` | `tx_cc_duplicate` |
+| `100.17` | `400` | `tx_cc_error` |
+| `100.18` | `400` | `tx_cc_invalid_status` |
+| `100.19` | `400` | `tx_cc_invalid_amount` |
+| `100.21` | `400` | `tx_cc_token_corrupted` |
+| `100.22` | `400` | `tx_cc_token_not_found` |
+| `100.23` | `400` | `tx_cc_void_unavailable` |
+| `100.24` | `400` | `tx_cc_retry` |
+| `101.10` | `503` | `service_unavailable` |
+| `101.11` | `500` | `internal_server_error` |
 
 For the full list of error codes returned by sandbox and production, see [Error Codes](/api-reference/error-codes).
 
