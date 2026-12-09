@@ -127,6 +127,7 @@
               "api-reference/transaction-status-handling",
               "api-reference/error-handling",
               "api-reference/error-codes",
+              "api-reference/field-validation-rules",
               "api-reference/timeout-handling",
               "api-reference/webhooks",
               "api-reference/go-live-checklist"
