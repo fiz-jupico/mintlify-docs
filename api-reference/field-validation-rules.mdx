@@ -1,0 +1,605 @@
+---
+title: "Field Validation Rules"
+sidebarTitle: "Field Validation Rules"
+description: "Allowed characters, length limits, amount and tax limits, and required fields for card, eCheck, customer, plan and subscription requests."
+---
+
+The API checks every request body before it runs. A request that breaks a rule is rejected with HTTP `400` and the code `invalid_payload`. Use this page to validate fields on your side before you send them.
+
+## Rejected requests
+
+The `errors` array lists every field that failed, with the reason in `msg` and the field name in `path`. Rejected values are never echoed back.
+
+```json
+{
+  "success": false,
+  "message": "Invalid payload.",
+  "code": "invalid_payload",
+  "errors": [
+    {
+      "type": "field",
+      "msg": "description must be at most 150 characters",
+      "path": "description",
+      "location": "body"
+    }
+  ]
+}
+```
+
+On card and eCheck transaction endpoints, a body field the endpoint doesn't accept is rejected too. It appears in `errors` with `"type": "unknown_fields"` and the message `Unknown field(s)`.
+
+## Allowed characters
+
+Most free-text fields accept a restricted character set. In the tables below, **AN** means only these characters are allowed:
+
+- letters `a-z` and `A-Z`
+- digits `0-9`
+- space and `- _ ' . , @ & : # % ( )`
+
+Accented letters, other non-English characters, curly quotes, `/ + ! ? " $ * ;` and emoji are rejected. Commas are allowed.
+
+The transaction `description` also accepts `$`, and line breaks are removed before it is checked. It can be up to 150 characters.
+
+<Tip>
+  Before you send customer-entered text, replace accented letters with their plain form (for example `é` with `e`) and remove characters outside the allowed set.
+</Tip>
+
+## Amount limits
+
+- `amount` must be a number greater than 0 with at most 2 decimals, and at least `0.50`.
+- Your account has a maximum transaction amount. A sale above it is not rejected with `400`: it is declined with HTTP `200` and `success: false`. Contact support to confirm the limit set for your account.
+
+## Tax limits
+
+On card sale, authorization and capture, `taxAmount` must be less than `amount`. It also can't exceed a share of `amount` that depends on the card brand:
+
+| Card brand | Maximum tax |
+|---|---|
+| Visa | 18% |
+| Mastercard | 23% |
+| Amex, Discover | 50% |
+| Any other or unknown brand | 18% |
+
+When any item in `items` has a `taxRate`, the check uses the items' tax over the items' subtotal instead. A tax above the limit returns `400` with the code `tx_cc_taxAmount_exceeded`.
+
+## Fields by endpoint
+
+### Card transactions
+
+<Accordion title="POST /v1/transactions/creditcard/sale">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN |
+| `description` | no | string | 150 | newlines stripped; AN plus $ |
+| `metadata` | no | object |  | ≤ 50 keys; keys 1–40 chars without [ ]; values non-empty strings (trimmed) ≤ 500 chars |
+| `amount` | yes | number |  | JSON number, &gt; 0, ≥ 0.50, ≤ 2 decimals; declined (HTTP 200) above your account's maximum transaction amount or your account's maximum transaction amount |
+| `paymentToken` | conditional: required unless legacy token is sent (exactly one) | object |  | may be \{ data: &lt;OTT JWT string&gt; \} (decoded before validation) or \{ type, token \} |
+| `paymentToken.type` | conditional: required when paymentToken present | string |  | must be 'creditcard' |
+| `paymentToken.token` | conditional: required when paymentToken present | object |  | object |
+| `paymentToken.token.provider` | conditional: required when paymentToken present | string |  | enum jupico, vgs, vgs-googlepay, vgs-applepay, vgs-raw, raw-applepay, raw-googlepay, simulator, bankAccount, raw |
+| `paymentToken.token.token` | conditional: required for non-wallet providers, for wallets with PANONLY or CRYPTOGRAM3DS without dpan; forbidden for raw wallets | string |  | any string |
+| `paymentToken.token.tokenSessionId` | conditional: required unless provider jupico or vgs-raw; forbidden for raw wallets | string |  | any string |
+| `paymentToken.token.cvv` | no (but body cvv or this is required for provider vgs unless subscription source) | string | 4 | 3–4 digits |
+| `paymentToken.token.paymentData` | conditional: authMethod required for wallet providers | object |  | authMethod CRYPTOGRAM3DS\|PANONLY; cryptogram ≤ 500 (required with CRYPTOGRAM3DS); eciIndicator ≤ 50; transactionInfo.\{merchantTransactionId,xid,threeDsServerTransactionId,acsTransactionId\} ≤ 100; raw wallets: dpan 13–19 digits, expirationMonth MM, expirationYear YY, cryptogram base64 28–200, eciIndicator 1–2 digits, cardHolderName ≤ 100 letters space . ' - |
+| `paymentToken.data` | no | string |  | OTT JWT (base64 JSON for simulator in non-prod); non-string rejected |
+| `token` | conditional: required when paymentToken absent | string | 200 | AN; exactly one of token / paymentToken |
+| `cardHolderInitiated` | yes | boolean |  | boolean (true/false, coerced) |
+| `cvv` | conditional: required (here or paymentToken.token.cvv) when provider is vgs and source is not subscription | string | 4 | exactly 3–4 digits |
+| `customerId` | no | string | 100 | AN |
+| `omitPermanentToken` | no | boolean |  | boolean |
+| `invoiceNumber` | no | string | 100 | AN; trimmed |
+| `poNumber` | no | string | 25 | AN; trimmed |
+| `referenceId` | no | string | 36 | AN |
+| `dynamicFee` | no | object |  | fee ≤ 90% of amount |
+| `dynamicFee.fixed` | conditional: required when dynamicFee present | number |  | ≥ 0, ≤ 2 decimals |
+| `dynamicFee.discountRatePerc` | conditional: required when dynamicFee present unless your platform account has a default formula | number |  | 0–100, ≤ 2 decimals |
+| `processingDynamicFee` | no | object |  | fee ≤ 90% of amount |
+| `processingDynamicFee.fixed` | conditional: required when processingDynamicFee present | number |  | ≥ 0, ≤ 2 decimals |
+| `processingDynamicFee.discountRatePerc` | conditional: required when processingDynamicFee present | number |  | 0–100, ≤ 2 decimals |
+| `shipping` | no | object |  | if present address, city, zipCode required; state required when country absent/US/CA |
+| `shipping.name` | no | string | 50 | after normalization: letters, space and _ - & . ' , |
+| `shipping.address` | conditional: required when shipping present | string | 50 | AN |
+| `shipping.city` | conditional: required when shipping present | string | 48 | AN |
+| `shipping.state` | conditional: required when shipping present and country absent, US or CA | string | 2 | same as billing.state |
+| `shipping.phone` | no | string | 20 | letters, digits, space and - _ ' . , @ & : # ( ) + |
+| `shipping.zipCode` | conditional: required when shipping present | string\|number | 10 | same as billing.zipCode |
+| `shipping.email` | no | string |  | valid email |
+| `shipping.country` | no | string | 2 | any ≤ 2 chars |
+| `billing` | no | object |  | strings trimmed; state/country upper-cased; 9-digit zip → #####-#### |
+| `billing.name` | no | string | 50 | after accent/quote normalization: letters, space and _ - & . ' , (no digits) |
+| `billing.address` | no | string | 50 | letters, digits, space and - _ ' . , @ & : # ( ) (no %, /) |
+| `billing.city` | no | string | 48 | letters, digits, space and - _ ' . , @ & : # ( ) (no %, /) |
+| `billing.state` | no | string | 2 | exactly 2 chars; US list if country US, CA provinces if CA, any for GB/other; no country → US or CA code |
+| `billing.phone` | no | string | 20 | letters, digits, space and - _ ' . , @ & : # ( ) + |
+| `billing.zipCode` | no | string\|number | 10 | US/GB/CA postal format per country; other country any; no country → must be US, GB or CA format |
+| `billing.email` | no | string |  | valid email |
+| `billing.country` | no | string | 2 | any ≤ 2 chars, no ISO check |
+| `taxAmount` | conditional: required when taxWithHold true or any item has taxRate | number |  | ≥ 0, ≤ 2 decimals, &lt; amount; see Tax limits; null rejected |
+| `taxWithHold` | no | boolean |  | true requires taxAmount |
+| `items` | no | array |  | each item needs description, quantity, amount; sum(amount*quantity)+tax must equal amount; any taxRate → taxAmount required and equal to items tax |
+| `items.*.description` | conditional: required when items non-empty | string | 150 | any characters |
+| `items.*.quantity` | conditional: required when items non-empty | integer |  | ≥ 1 |
+| `items.*.amount` | conditional: required when items non-empty | number |  | &gt; 0, ≤ 2 decimals |
+| `items.*.taxRate` | no | number |  | 0–100 |
+| `billingDescriptor` | no | object |  | object |
+| `billingDescriptor.name` | no | string |  | AN; trimmed; shown with the JUP* prefix, cut to 25 characters in total; used only when your account has custom descriptors enabled |
+
+</Accordion>
+
+<Accordion title="POST /v1/transactions/creditcard/authorization">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN |
+| `description` | no | string | 150 | newlines stripped; AN plus $ |
+| `metadata` | no | object |  | ≤ 50 keys; keys 1–40 chars without [ ]; values non-empty strings (trimmed) ≤ 500 chars |
+| `amount` | yes | number |  | JSON number, &gt; 0, ≥ 0.50, ≤ 2 decimals; declined (HTTP 200) above your account's maximum transaction amount or your account's maximum transaction amount |
+| `paymentToken` | conditional: required unless legacy token is sent (exactly one) | object |  | may be \{ data: &lt;OTT JWT string&gt; \} (decoded before validation) or \{ type, token \} |
+| `paymentToken.type` | conditional: required when paymentToken present | string |  | must be 'creditcard' |
+| `paymentToken.token` | conditional: required when paymentToken present | object |  | object |
+| `paymentToken.token.provider` | conditional: required when paymentToken present | string |  | enum jupico, vgs, vgs-googlepay, vgs-applepay, vgs-raw, raw-applepay, raw-googlepay, simulator, bankAccount, raw |
+| `paymentToken.token.token` | conditional: required for non-wallet providers, for wallets with PANONLY or CRYPTOGRAM3DS without dpan; forbidden for raw wallets | string |  | any string |
+| `paymentToken.token.tokenSessionId` | conditional: required unless provider jupico or vgs-raw; forbidden for raw wallets | string |  | any string |
+| `paymentToken.token.cvv` | no (but body cvv or this is required for provider vgs unless subscription source) | string | 4 | 3–4 digits |
+| `paymentToken.token.paymentData` | conditional: authMethod required for wallet providers | object |  | authMethod CRYPTOGRAM3DS\|PANONLY; cryptogram ≤ 500 (required with CRYPTOGRAM3DS); eciIndicator ≤ 50; transactionInfo.\{merchantTransactionId,xid,threeDsServerTransactionId,acsTransactionId\} ≤ 100; raw wallets: dpan 13–19 digits, expirationMonth MM, expirationYear YY, cryptogram base64 28–200, eciIndicator 1–2 digits, cardHolderName ≤ 100 letters space . ' - |
+| `paymentToken.data` | no | string |  | OTT JWT (base64 JSON for simulator in non-prod); non-string rejected |
+| `token` | conditional: required when paymentToken absent | string | 200 | AN; exactly one of token / paymentToken |
+| `cardHolderInitiated` | yes | boolean |  | boolean |
+| `dynamicFee` | no (must be absent) | - |  | rejected: 'dynamic fees are only allowed in sales and capture operations' |
+| `processingDynamicFee` | no (must be absent) | - |  | rejected |
+| `cvv` | conditional: required (here or paymentToken.token.cvv) when provider is vgs and source is not subscription | string | 4 | exactly 3–4 digits |
+| `customerId` | no | string | 100 | AN |
+| `omitPermanentToken` | no | boolean |  | boolean |
+| `referenceId` | no | string | 36 | AN |
+| `shipping` | no | object |  | if present address, city, zipCode required; state required when country absent/US/CA |
+| `shipping.name` | no | string | 50 | after normalization: letters, space and _ - & . ' , |
+| `shipping.address` | conditional: required when shipping present | string | 50 | AN |
+| `shipping.city` | conditional: required when shipping present | string | 48 | AN |
+| `shipping.state` | conditional: required when shipping present and country absent, US or CA | string | 2 | same as billing.state |
+| `shipping.phone` | no | string | 20 | letters, digits, space and - _ ' . , @ & : # ( ) + |
+| `shipping.zipCode` | conditional: required when shipping present | string\|number | 10 | same as billing.zipCode |
+| `shipping.email` | no | string |  | valid email |
+| `shipping.country` | no | string | 2 | any ≤ 2 chars |
+| `billing` | no | object |  | strings trimmed; state/country upper-cased; 9-digit zip → #####-#### |
+| `billing.name` | no | string | 50 | after accent/quote normalization: letters, space and _ - & . ' , (no digits) |
+| `billing.address` | no | string | 50 | letters, digits, space and - _ ' . , @ & : # ( ) (no %, /) |
+| `billing.city` | no | string | 48 | letters, digits, space and - _ ' . , @ & : # ( ) (no %, /) |
+| `billing.state` | no | string | 2 | exactly 2 chars; US list if country US, CA provinces if CA, any for GB/other; no country → US or CA code |
+| `billing.phone` | no | string | 20 | letters, digits, space and - _ ' . , @ & : # ( ) + |
+| `billing.zipCode` | no | string\|number | 10 | US/GB/CA postal format per country; other country any; no country → must be US, GB or CA format |
+| `billing.email` | no | string |  | valid email |
+| `billing.country` | no | string | 2 | any ≤ 2 chars, no ISO check |
+| `taxAmount` | conditional: required when taxWithHold true or any item has taxRate | number |  | ≥ 0, ≤ 2 decimals, &lt; amount; see Tax limits; null rejected |
+| `items` | no | array |  | each item needs description, quantity, amount; sum(amount*quantity)+tax must equal amount; any taxRate → taxAmount required and equal to items tax |
+| `items.*.description` | conditional: required when items non-empty | string | 150 | any characters |
+| `items.*.quantity` | conditional: required when items non-empty | integer |  | ≥ 1 |
+| `items.*.amount` | conditional: required when items non-empty | number |  | &gt; 0, ≤ 2 decimals |
+| `items.*.taxRate` | no | number |  | 0–100 |
+| `billingDescriptor` | no | object |  | object |
+| `billingDescriptor.name` | no | string |  | AN; trimmed; shown with the JUP* prefix, cut to 25 characters in total; used only when your account has custom descriptors enabled |
+
+</Accordion>
+
+<Accordion title="POST /v1/transactions/creditcard/capture">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN |
+| `description` | no | string | 150 | newlines stripped; AN plus $ |
+| `metadata` | no | object |  | ≤ 50 keys; keys 1–40 chars without [ ]; values non-empty strings (trimmed) ≤ 500 chars |
+| `amount` | yes | number |  | JSON number, &gt; 0, ≥ 0.50, ≤ 2 decimals; declined (HTTP 200) above your account's maximum transaction amount or your account's maximum transaction amount |
+| `transactionId` | yes | string | 100 | AN |
+| `token` | no | string | 200 | AN |
+| `cardHolderInitiated` | no | boolean |  | boolean |
+| `cvv` | no | string | 4 | exactly 3–4 digits |
+| `customerId` | no | string | 100 | AN |
+| `omitPermanentToken` | no | boolean |  | boolean |
+| `referenceId` | no | string | 36 | AN |
+| `billing` | no | object |  | strings trimmed; state/country upper-cased; 9-digit zip → #####-#### |
+| `billing.name` | no | string | 50 | after accent/quote normalization: letters, space and _ - & . ' , (no digits) |
+| `billing.address` | no | string | 50 | letters, digits, space and - _ ' . , @ & : # ( ) (no %, /) |
+| `billing.city` | no | string | 48 | letters, digits, space and - _ ' . , @ & : # ( ) (no %, /) |
+| `billing.state` | no | string | 2 | exactly 2 chars; US list if country US, CA provinces if CA, any for GB/other; no country → US or CA code |
+| `billing.phone` | no | string | 20 | letters, digits, space and - _ ' . , @ & : # ( ) + |
+| `billing.zipCode` | no | string\|number | 10 | US/GB/CA postal format per country; other country any; no country → must be US, GB or CA format |
+| `billing.email` | no | string |  | valid email |
+| `billing.country` | no | string | 2 | any ≤ 2 chars, no ISO check |
+| `shipping` | no | object |  | if present address, city, zipCode required; state required when country absent/US/CA |
+| `shipping.name` | no | string | 50 | after normalization: letters, space and _ - & . ' , |
+| `shipping.address` | conditional: required when shipping present | string | 50 | AN |
+| `shipping.city` | conditional: required when shipping present | string | 48 | AN |
+| `shipping.state` | conditional: required when shipping present and country absent, US or CA | string | 2 | same as billing.state |
+| `shipping.phone` | no | string | 20 | letters, digits, space and - _ ' . , @ & : # ( ) + |
+| `shipping.zipCode` | conditional: required when shipping present | string\|number | 10 | same as billing.zipCode |
+| `shipping.email` | no | string |  | valid email |
+| `shipping.country` | no | string | 2 | any ≤ 2 chars |
+| `dynamicFee` | no | object |  | fee ≤ 90% of amount |
+| `dynamicFee.fixed` | conditional: required when dynamicFee present | number |  | ≥ 0, ≤ 2 decimals |
+| `dynamicFee.discountRatePerc` | conditional: required when dynamicFee present unless your platform account has a default formula | number |  | 0–100, ≤ 2 decimals |
+| `processingDynamicFee` | no | object |  | fee ≤ 90% of amount |
+| `processingDynamicFee.fixed` | conditional: required when processingDynamicFee present | number |  | ≥ 0, ≤ 2 decimals |
+| `processingDynamicFee.discountRatePerc` | conditional: required when processingDynamicFee present | number |  | 0–100, ≤ 2 decimals |
+| `taxAmount` | conditional: required when taxWithHold true or any item has taxRate | number |  | ≥ 0, ≤ 2 decimals, &lt; amount; see Tax limits; null rejected |
+| `taxWithHold` | no | boolean |  | true requires taxAmount |
+| `billingDescriptor` | no | object |  | object |
+| `billingDescriptor.name` | no | string |  | AN; trimmed; shown with the JUP* prefix, cut to 25 characters in total; used only when your account has custom descriptors enabled |
+
+</Accordion>
+
+<Accordion title="POST /v1/transactions/creditcard/void">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN |
+| `description` | no | string | 150 | newlines stripped; AN plus $ |
+| `metadata` | no | object |  | ≤ 50 keys; keys 1–40 chars without [ ]; values non-empty strings (trimmed) ≤ 500 chars |
+| `transactionId` | yes | string | 100 | AN |
+| `dynamicFee` | no (must be absent) | - |  | rejected: 'dynamic fees are only allowed in sales and capture operations' |
+| `processingDynamicFee` | no (must be absent) | - |  | rejected |
+| `token` | no | string | 200 | AN |
+| `referenceId` | no | string | 36 | AN |
+| `billingDescriptor` | no | object |  | object |
+| `billingDescriptor.name` | no | string |  | AN; trimmed; shown with the JUP* prefix, cut to 25 characters in total |
+
+</Accordion>
+
+<Accordion title="POST /v1/transactions/creditcard/refund">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN |
+| `description` | no | string | 150 | newlines stripped; AN plus $ |
+| `metadata` | no | object |  | ≤ 50 keys; keys 1–40 chars without [ ]; values non-empty strings (trimmed) ≤ 500 chars |
+| `amount` | yes | number |  | JSON number, &gt; 0, ≥ 0.50, ≤ 2 decimals; declined (HTTP 200) above your account's maximum transaction amount or your account's maximum transaction amount |
+| `transactionId` | yes | string | 100 | AN |
+| `dynamicFee` | no (must be absent) | - |  | rejected: 'dynamic fees are only allowed in sales and capture operations' |
+| `processingDynamicFee` | no (must be absent) | - |  | rejected |
+| `token` | no | string | 200 | AN |
+| `taxWithHoldRelease` | no | boolean |  | true requires taxAmountRelease |
+| `taxAmountRelease` | conditional: required when taxWithHoldRelease true | number |  | ≥ 0, ≤ 2 decimals, &lt; amount; service: ≤ parent taxAmount |
+| `referenceId` | no | string | 36 | AN |
+
+</Accordion>
+
+<Accordion title="POST /v1/transactions/creditcard/rollback">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN |
+| `description` | no | string | 150 | newlines stripped; AN plus $ |
+| `metadata` | no | object |  | ≤ 50 keys; keys 1–40 chars without [ ]; values non-empty strings (trimmed) ≤ 500 chars |
+| `amount` | yes | number |  | JSON number, &gt; 0, ≥ 0.50, ≤ 2 decimals; declined (HTTP 200) above your account's maximum transaction amount or your account's maximum transaction amount |
+| `token` | conditional: required when paymentToken absent | string | 200 | AN; exactly one of token / paymentToken |
+| `paymentToken` | conditional: required unless legacy token sent (exactly one) | object |  | \{ data \} OTT decoded first, or \{ type, token \} |
+| `paymentToken.type` | conditional: required when paymentToken present | string |  | enum creditcard, echeck |
+| `paymentToken.token.provider` | conditional: required when paymentToken present | string |  | enum jupico, vgs, vgs-googlepay, vgs-applepay, vgs-raw, raw-applepay, raw-googlepay, simulator, bankAccount, raw |
+| `paymentToken.token.token` | conditional: required for provider vgs, simulator or jupico | string |  | any string |
+| `paymentToken.token.tokenSessionId` | no | string |  | AN |
+| `dynamicFee` | no (must be absent) | - |  | rejected: 'dynamic fees are only allowed in sales and capture operations' |
+| `processingDynamicFee` | no (must be absent) | - |  | rejected |
+| `referenceId` | no | string | 36 | AN |
+
+</Accordion>
+
+### eCheck transactions
+
+<Accordion title="POST /v1/transactions/echeck/sale">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN; must be non-empty |
+| `description` | no | string | 150 | AN plus $; CR/LF are stripped first; non-empty |
+| `amount` | yes | number |  | JSON number &gt; 0, ≥ 0.50, at most 2 decimals; above your account's maximum transaction amount is declined |
+| `paymentToken` | yes | object |  | object (web-component one-time tokens arrive as paymentToken.data and are decoded first) |
+| `paymentToken.type` | yes | string |  | exactly 'echeck' |
+| `paymentToken.token` | yes | object |  | object |
+| `paymentToken.token.provider` | yes | string |  | jupico \| vgs \| vgs-googlepay \| vgs-applepay \| vgs-raw \| simulator \| bankAccount \| raw (raw-applepay/raw-googlepay rejected for echeck) |
+| `paymentToken.token.token` | conditional: provider = jupico | string |  | stored Jupico bank-account token |
+| `paymentToken.token.tokenSessionId` | no | string |  | any string |
+| `paymentToken.token.accountNumber` | conditional: provider = raw | string |  | non-empty string (no format check at validation) |
+| `paymentToken.token.accountType` | conditional: provider = raw | string |  | non-empty string (no format check at validation) |
+| `paymentToken.token.routingNumber` | conditional: provider = raw | string |  | non-empty string (no format check at validation) |
+| `paymentToken.token.accountHolderName` | conditional: provider = raw | string |  | non-empty string (no format check at validation) |
+| `paymentToken.reCaptchaToken` | conditional: provider = raw | string |  | non-empty string |
+| `authorizationType` | no | string |  | web \| ppd |
+| `customerId` | no | string | 100 | AN; must be non-empty |
+| `checkNumber` | no | string | 100 | AN; must be non-empty |
+| `checkType` | no | string | 100 | business \| personal |
+| `invoiceNumber` | no | string | 100 | AN; must be non-empty; trimmed |
+| `poNumber` | no | string | 32 | AN; must be non-empty; trimmed |
+| `referenceId` | no | string | 36 | AN; must be non-empty |
+| `dynamicFee` | no | object |  | fixed required (≥0, ≤2 decimals); discountRatePerc required unless SP has a default formula, 0-100, ≤2 decimals; total fee ≤ 90% of amount |
+| `processingDynamicFee` | no | object |  | fixed and discountRatePerc both required, ≥0, ≤2 decimals, discountRatePerc ≤ 100; total ≤ 90% of amount |
+| `shipping` | no | object |  | if sent: address, city, zipCode required; state required when country is US, CA or absent |
+| `shipping.name` | no | string | 50 | letters, space and - _ & . ' , only (no digits); accents and curly quotes are normalized to ASCII first |
+| `shipping.address` | conditional: shipping sent | string | 50 | AN; non-empty |
+| `shipping.city` | conditional: shipping sent | string | 48 | AN; non-empty |
+| `shipping.state` | conditional: shipping sent and country US/CA/absent | string | 2 | exactly 2 chars, uppercased; valid US state/territory/military or CA province for the country; any code for GB/other |
+| `shipping.phone` | no | string | 20 | letters, digits, space and - _ ' . , @ & : # ( ) + |
+| `shipping.zipCode` | conditional: shipping sent | string\|number | 10 | valid US/GB/CA postal code for the country (any of them if no country); 9 digits become ZIP+4 |
+| `shipping.email` | no | string |  | valid email |
+| `shipping.country` | no | string | 2 | max 2 chars, uppercased; no ISO list check |
+| `billing` | no | object |  | object; string fields trimmed |
+| `billing.name` | no | string | 50 | letters, space and - _ & . ' , only (no digits); accents and curly quotes are normalized to ASCII first |
+| `billing.address` | no | string | 50 | letters, digits, space and - _ ' . , @ & : # ( ) (no %, no /) |
+| `billing.city` | no | string | 48 | letters, digits, space and - _ ' . , @ & : # ( ) (no %, no /) |
+| `billing.state` | no | string | 2 | exactly 2 chars, uppercased; valid for the country as for shipping.state |
+| `billing.phone` | no | string | 20 | letters, digits, space and - _ ' . , @ & : # ( ) + |
+| `billing.zipCode` | no | string\|number | 10 | valid US/GB/CA postal code for the country (any of them if no country) |
+| `billing.email` | no | string |  | valid email |
+| `billing.country` | no | string | 2 | max 2 chars, uppercased; no ISO list check |
+| `taxAmount` | no | number |  | ≥ 0, ≤ 2 decimals, &lt; amount |
+| `taxWithHold` | no | boolean |  | boolean; true requires taxAmount |
+| `omitPermanentToken` | no | boolean |  | boolean |
+| `items` | no | array |  | each item: description (string max 150), quantity (int ≥1), amount (≤2 decimals) required; taxRate 0-100 optional; totals must match amount/taxAmount |
+| `metadata` | no | object |  | Up to 50 keys; keys 1-40 chars without [ or ]; values non-empty strings (trimmed) up to 500 chars |
+
+</Accordion>
+
+<Accordion title="POST /v1/transactions/echeck/void">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN; must be non-empty |
+| `description` | no | string | 150 | AN plus $; CR/LF are stripped first; non-empty |
+| `transactionId` | yes | string | 100 | AN; must be non-empty |
+| `dynamicFee` | must be absent | - |  | rejected if present |
+| `processingDynamicFee` | must be absent | - |  | rejected if present |
+| `referenceId` | no | string | 36 | AN; must be non-empty |
+| `metadata` | no | object |  | Up to 50 keys; keys 1-40 chars without [ or ]; values non-empty strings (trimmed) up to 500 chars |
+
+</Accordion>
+
+<Accordion title="POST /v1/transactions/echeck/refund">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN; must be non-empty |
+| `description` | no | string | 150 | AN plus $; CR/LF are stripped first; non-empty |
+| `transactionId` | yes | string | 100 | AN; must be non-empty |
+| `amount` | not accepted | - |  | rejected as an unknown field; refund always uses the parent amount |
+| `dynamicFee` | must be absent | - |  | rejected if present |
+| `processingDynamicFee` | must be absent | - |  | rejected if present |
+| `taxWithHoldRelease` | no | boolean |  | boolean; true requires a non-zero taxAmountRelease |
+| `taxAmountRelease` | conditional: taxWithHoldRelease = true | number |  | ≥ 0, ≤ 2 decimals |
+| `referenceId` | no | string | 36 | AN; must be non-empty |
+| `metadata` | no | object |  | Up to 50 keys; keys 1-40 chars without [ or ]; values non-empty strings (trimmed) up to 500 chars |
+
+</Accordion>
+
+<Accordion title="POST /v1/transactions/echeck/rollback">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN; must be non-empty |
+| `description` | no | string | 150 | AN plus $; CR/LF are stripped first; non-empty |
+| `amount` | yes | number |  | JSON number &gt; 0, ≥ 0.50, at most 2 decimals |
+| `paymentToken` | yes | object |  | object (web-component one-time tokens arrive as paymentToken.data and are decoded first) |
+| `paymentToken.type` | yes | string |  | exactly 'echeck' |
+| `paymentToken.token` | yes | object |  | object |
+| `paymentToken.token.provider` | yes | string |  | jupico \| vgs \| vgs-googlepay \| vgs-applepay \| vgs-raw \| simulator \| bankAccount \| raw (raw-applepay/raw-googlepay rejected for echeck) |
+| `paymentToken.token.token` | conditional: provider = jupico | string |  | stored Jupico bank-account token |
+| `paymentToken.token.tokenSessionId` | no | string |  | any string |
+| `paymentToken.token.accountNumber` | conditional: provider = raw | string |  | non-empty string (no format check at validation) |
+| `paymentToken.token.accountType` | conditional: provider = raw | string |  | non-empty string (no format check at validation) |
+| `paymentToken.token.routingNumber` | conditional: provider = raw | string |  | non-empty string (no format check at validation) |
+| `paymentToken.token.accountHolderName` | conditional: provider = raw | string |  | non-empty string (no format check at validation) |
+| `paymentToken.reCaptchaToken` | conditional: provider = raw | string |  | non-empty string |
+| `checkType` | no | string | 100 | business \| personal |
+| `referenceId` | no | string | 36 | AN; must be non-empty |
+| `metadata` | no | object |  | Up to 50 keys; keys 1-40 chars without [ or ]; values non-empty strings (trimmed) up to 500 chars |
+
+</Accordion>
+
+<Accordion title="POST /v1/transactions/echeck/tokenize">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `accountType` | yes | string | 100 | checking \| savings |
+| `accountHolderName` | yes | string | 100 | AN; must be non-empty |
+| `accountNumber` | yes | string | 17 | digits only, length 4-17 (also tolerates leading +/- and a decimal point) |
+| `routingNumber` | yes | string |  | 9 digits, ABA checksum, reserved prefixes 13-20, 33-60, 73-79, 81-99 rejected |
+| `alias` | no | string | 100 | AN; must be non-empty |
+| `subMerchantId` | no | string | 100 | AN; must be non-empty |
+
+</Accordion>
+
+### Customers
+
+<Accordion title="POST /v1/customers">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `name` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `email` | no | string | 100 | valid email; stored normalized (lowercase, Gmail dots/+tags removed); unique per submerchant |
+| `phone` | no | string | 16 | ^\+?\d\{7,15\}$ (7–15 digits, optional leading +); unique per submerchant |
+| `billingAddress` | no | object |  | object |
+| `billingAddress.country` | no | string | 2 | US \| GB \| CA (uppercased) |
+| `billingAddress.address` | no | string | 200 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `billingAddress.city` | no | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `billingAddress.state` | no | string | 2 | exactly 2 chars, uppercased; valid US state/territory or CA province when country is US/CA (or inferred from zip); any for GB |
+| `billingAddress.zipCode` | no | string | 10 | valid postal code for country (US/GB/CA); if no country, must match one of them |
+| `shippingAddress` | no | object |  | object |
+| `shippingAddress.country` | no | string | 2 | US \| GB \| CA (uppercased) |
+| `shippingAddress.address` | no | string | 200 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `shippingAddress.city` | no | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `shippingAddress.state` | no | string | 2 | exactly 2 chars, uppercased; valid US state/territory or CA province when country is US/CA (or inferred from zip); any for GB |
+| `shippingAddress.zipCode` | no | string | 10 | valid postal code for country (US/GB/CA); if no country, must match one of them |
+| `metadata` | no (conditional: keys of submerchant custom fields marked required are mandatory) | object |  | ≤50 keys, key 1–40 chars without [ ]; values non-empty strings ≤500; only configured custom-field keys kept; dropdown values must be an option; text ≤100/textarea ≤500/dropdown ≤50; no card numbers |
+
+</Accordion>
+
+<Accordion title="POST /v1/customers/update">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `email` | no | string | 100 | valid email; stored normalized (lowercase, Gmail dots/+tags removed); unique per submerchant |
+| `phone` | no | string | 16 | ^\+?\d\{7,15\}$ (7–15 digits, optional leading +); unique per submerchant |
+| `billingAddress` | no | object |  | object |
+| `billingAddress.country` | no | string | 2 | US \| GB \| CA (uppercased) |
+| `billingAddress.address` | no | string | 200 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `billingAddress.city` | no | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `billingAddress.state` | no | string | 2 | exactly 2 chars, uppercased; valid US state/territory or CA province when country is US/CA (or inferred from zip); any for GB |
+| `billingAddress.zipCode` | no | string | 10 | valid postal code for country (US/GB/CA); if no country, must match one of them |
+| `shippingAddress` | no | object |  | object |
+| `shippingAddress.country` | no | string | 2 | US \| GB \| CA (uppercased) |
+| `shippingAddress.address` | no | string | 200 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `shippingAddress.city` | no | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `shippingAddress.state` | no | string | 2 | exactly 2 chars, uppercased; valid US state/territory or CA province when country is US/CA (or inferred from zip); any for GB |
+| `shippingAddress.zipCode` | no | string | 10 | valid postal code for country (US/GB/CA); if no country, must match one of them |
+| `metadata` | no (conditional: keys of submerchant custom fields marked required are mandatory) | object |  | ≤50 keys, key 1–40 chars without [ ]; values non-empty strings ≤500; only configured custom-field keys kept; dropdown values must be an option; text ≤100/textarea ≤500/dropdown ≤50; no card numbers |
+| `customerId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `subMerchantId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `name` | no | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+
+</Accordion>
+
+<Accordion title="POST /v1/customers/delete">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `customerId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `subMerchantId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+
+</Accordion>
+
+### Plans
+
+<Accordion title="POST /v1/subscriptions/plan">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes (isString fails when missing) | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `name` | conditional: required unless status='draft' | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `description` | conditional: required unless status='draft' | string | 100 | same as alphanumeric set plus any whitespace incl. newlines/tabs |
+| `title` | conditional: required when hostedSession.enabled (unvalidated otherwise) | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `subTitle` | conditional: required when hostedSession.enabled (unvalidated otherwise) | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `status` | no | string |  | active \| inactive \| draft |
+| `receipt.enabled` | no | boolean |  | boolean |
+| `schedules` | conditional: required unless status='draft' | array |  | non-empty array; each item follows the schedule rules |
+| `schedules.*.order` | yes | number |  | each value within 1..N where N = schedules length |
+| `schedules.*.frequency` | yes | string |  | one-time \| weekly \| biweekly \| monthly \| every-28-days \| yearly ('daily' is in the enum but rejected by executionDays check) |
+| `schedules.*.cyclesQty` | yes | integer |  | integer ≥1; exactly 1 when frequency one-time |
+| `schedules.*.executionDays` | yes | number[] |  | integers ≥0; weekly 0–8, biweekly 0–15, monthly/every-28-days 0–32, yearly 0–366, one-time 0–1 with at most one day |
+| `schedules.*.label` | no | string |  | not validated |
+| `schedules.*.invoiceDescription` | no | string |  | not validated |
+| `schedules.*.enabled, schedules.*.featuresEnabled` | no | boolean |  | not validated |
+| `schedules.*.discount.enabled / .percentage` | no | boolean / number |  | when enabled, percentage ≥0 and &lt;100 |
+| `schedules.*.pricingModel.type` | yes | string |  | free \| flat \| flatTiered \| perModule \| perUsageQuantity \| perUsageVolume \| perUsageTiered |
+| `schedules.*.pricingModel.free.daysQty` | conditional: type=free | integer |  | integer ≥0 |
+| `schedules.*.pricingModel.flat.price` | conditional: type=flat | number |  | number &gt;0 and ≥ 0.50; decimals not restricted |
+| `schedules.*.pricingModel.flatTiered.tiers` | conditional: type=flatTiered | array |  | ≥1 tier; tier names unique |
+| `schedules.*.pricingModel.flatTiered.tiers.*.name` | conditional: type=flatTiered | string |  | non-empty, unique within schedule |
+| `schedules.*.pricingModel.flatTiered.tiers.*.price` | conditional: type=flatTiered | number |  | number &gt;0 and ≥ 0.50 |
+| `schedules.*.pricingModel.perModule.modules` | conditional: type=perModule | array |  | ≥1 module; names unique |
+| `schedules.*.pricingModel.perModule.modules.*.name` | conditional: type=perModule | string |  | non-empty, unique |
+| `schedules.*.pricingModel.perModule.modules.*.price` | conditional: type=perModule | number |  | number &gt;0 (min amount enforced later on execution amount) |
+| `schedules.*.pricingModel.perUsageQuantity.unitPrice` | conditional: type=perUsageQuantity | number |  | number &gt;0 |
+| `schedules.*.pricingModel.perUsageVolume.steps` | conditional: type=perUsageVolume | array |  | ≥1 step; sorted by startQty, first startQty=1, each startQty = previous endQty+1 |
+| `schedules.*.pricingModel.perUsageVolume.steps.*.startQty / endQty` | conditional: type=perUsageVolume | number |  | number &gt;0 |
+| `schedules.*.pricingModel.perUsageVolume.steps.*.unitPrice` | no | number |  | not validated |
+| `schedules.*.pricingModel.perUsageTiered.tiers.*.name` | conditional: type=perUsageTiered | string |  | non-empty, unique |
+| `schedules.*.pricingModel.perUsageTiered.tiers.*.unitPrice` | conditional: type=perUsageTiered | number |  | number &gt;0 (docs call it price) |
+
+</Accordion>
+
+<Accordion title="POST /v1/subscriptions/plan/activate">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `planId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.); activating re-checks the plan's schedules |
+
+</Accordion>
+
+<Accordion title="POST /v1/subscriptions/plan/deactivate">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `planId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+
+</Accordion>
+
+<Accordion title="POST /v1/subscriptions/plan/delete">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `planId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+
+</Accordion>
+
+### Subscriptions
+
+<Accordion title="POST /v1/subscriptions">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `planId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.); plan must exist and be active |
+| `customerId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.); customer must exist |
+| `schedules` | conditional: required when plan has any schedule other than free/flat | array |  | array |
+| `schedules.*.scheduleId` | conditional: same as schedules | string |  | must be a scheduleId of the plan |
+| `schedules.*.pricingModel.selectedTier` | conditional: flatTiered / perUsageTiered schedule | string |  | a tierId of the plan schedule |
+| `schedules.*.pricingModel.selectedModules` | conditional: perModule schedule | array of objects |  | [\{moduleId\}] each a moduleId of the plan schedule |
+| `schedules.*.pricingModel.qty` | conditional: perUsageQuantity/perUsageVolume/perUsageTiered schedule | number |  | perUsageQuantity & perUsageTiered: &gt;0 and ≤10000; perUsageVolume: inside a plan step |
+| `schedules.*.discount.enabled` | no | boolean |  | true only if plan schedule is monthly, non-free, discount 1–99%, cyclesQty multiple of 12, one executionDay |
+| `paymentToken` | yes | object |  | object |
+| `paymentToken.type` | yes | string |  | creditcard \| echeck |
+| `paymentToken.token` | yes | object |  | object |
+| `paymentToken.token.provider` | yes | string |  | must equal 'jupico' (permanent token) |
+| `paymentToken.token.token` | yes | string |  | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `paymentToken.token.cvv` | forbidden | - |  | must not be present |
+| `transactionParams` | no | object |  | only key eCheck |
+| `transactionParams.eCheck.authorizationType` | conditional: required when paymentToken.type=echeck; eCheck forbidden when creditcard | string |  | web \| ppd |
+| `(execution amounts)` | - | - |  | each non-zero execution amount ≥ 0.50 |
+
+</Accordion>
+
+<Accordion title="POST /v1/subscriptions/update/paymenttoken">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `paymentToken` | yes | object |  | object |
+| `paymentToken.type` | yes | string |  | creditcard \| echeck |
+| `paymentToken.token` | yes | object |  | object |
+| `paymentToken.token.provider` | yes | string |  | must equal 'jupico' (permanent token) |
+| `paymentToken.token.token` | yes | string |  | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `paymentToken.token.cvv` | forbidden | - |  | must not be present |
+| `transactionParams` | no | object |  | only key eCheck |
+| `transactionParams.eCheck.authorizationType` | conditional: required when paymentToken.type=echeck; eCheck forbidden when creditcard | string |  | web \| ppd |
+| `(n/a)` | - | - |  | same-token update rejected (subscription_same_payment_token) |
+| `subMerchantId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `subscriptionId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+
+</Accordion>
+
+<Accordion title="POST /v1/subscriptions/activate">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `subscriptionId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+
+</Accordion>
+
+<Accordion title="POST /v1/subscriptions/deactivate">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `subscriptionId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+
+</Accordion>
+
+<Accordion title="POST /v1/subscriptions/delete">
+
+| Field | Required | Type | Max length | Allowed values |
+|---|---|---|---|---|
+| `subMerchantId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+| `subscriptionId` | yes | string | 100 | AN (no accents/non-ASCII, no / + ! ? " $ etc.) |
+
+</Accordion>

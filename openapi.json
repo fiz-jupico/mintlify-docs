@@ -13366,7 +13366,7 @@
           },
           "taxAmount": {
             "type": "number",
-            "description": "The total amount of sales tax must be between:\nVisa: 0.1% - 18%\nMasterCard: 0.1% - 23%\nDefault: 0.1% - 50%\n"
+            "description": "Sales tax portion of `amount`. Must be less than `amount`, and can be at most this share of `amount` by card brand: Visa 18%, Mastercard 23%, Amex and Discover 50%, any other or unknown brand 18%. When any item has a `taxRate`, the items' tax over the items' subtotal is checked instead. Above the limit the request fails with `tx_cc_taxAmount_exceeded`. See [Field Validation Rules](/api-reference/field-validation-rules#tax-limits)."
           },
           "taxWithHold": {
             "type": "boolean",
@@ -13520,7 +13520,7 @@
           },
           "taxAmount": {
             "type": "number",
-            "description": "The total amount of sales tax must be between:\nVisa percentage: 0.1% - 18%\nMasterCard percentage: 0.1% - 23%\nDefault percentage: 0.1% - 50%\n"
+            "description": "Sales tax portion of `amount`. Must be less than `amount`, and can be at most this share of `amount` by card brand: Visa 18%, Mastercard 23%, Amex and Discover 50%, any other or unknown brand 18%. When any item has a `taxRate`, the items' tax over the items' subtotal is checked instead. Above the limit the request fails with `tx_cc_taxAmount_exceeded`. See [Field Validation Rules](/api-reference/field-validation-rules#tax-limits)."
           },
           "cvv": {
             "type": "string",
@@ -13702,7 +13702,7 @@
           },
           "taxAmount": {
             "type": "number",
-            "description": "The total amount of sales tax must be between:\nVisa percentage: 0.1% - 18%\nMasterCard percentage: 0.1% - 23%\nDefault percentage: 0.1% - 50%\n",
+            "description": "Sales tax portion of `amount`. Must be less than `amount`, and can be at most this share of `amount` by card brand: Visa 18%, Mastercard 23%, Amex and Discover 50%, any other or unknown brand 18%. When any item has a `taxRate`, the items' tax over the items' subtotal is checked instead. Above the limit the request fails with `tx_cc_taxAmount_exceeded`. See [Field Validation Rules](/api-reference/field-validation-rules#tax-limits).",
             "nullable": true
           },
           "taxWithHold": {
@@ -13846,10 +13846,15 @@
             "$ref": "#/components/schemas/metadata"
           },
           "billingDescriptor": {
-            "type": "string",
-            "maxLength": 25,
-            "example": "SMITHS STORE",
-            "description": "The text that appears on the cardholder’s statement, overriding the default business name."
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "example": "SMITHS STORE",
+                "description": "The text that appears on the cardholder's statement for this void. Allowed characters: letters, digits, space and `- _ ' . , @ & : # % ( )`. Shown with the `JUP*` prefix and cut to 25 characters in total. When omitted, the descriptor of the original transaction is used."
+              }
+            },
+            "description": "Overrides the descriptor that appears on the cardholder's statement. Send it as an object, not a string."
           }
         },
         "required": [

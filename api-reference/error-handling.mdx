@@ -61,7 +61,7 @@ Some requests return HTTP `200` with `success: false`. These are application-lev
   ![Image](/images/image-6.png)
 </Frame>
 
-HTTP `400` responses usually indicate invalid payloads, invalid operations, or workflow errors.
+HTTP `400` responses usually indicate invalid payloads, invalid operations, or workflow errors. An `invalid_payload` response lists each failing field in its `errors` array. See [Field Validation Rules](/api-reference/field-validation-rules) for the characters, lengths and limits each field accepts.
 
 <Steps>
   <Step title="Handle on the server">
