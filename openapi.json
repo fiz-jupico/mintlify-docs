@@ -29003,7 +29003,7 @@
       "ccRawTokenize": {
         "summary": "Raw credit card tokenization example",
         "value": {
-          "subMerchantId": "rlockbox-md-1",
+          "subMerchantId": "jpt-sim-md-1",
           "CardHolderName": "Test raw tokenization",
           "CreditCardNumber": "4242424242424242",
           "Cvv": "123",
