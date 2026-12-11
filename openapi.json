@@ -7862,6 +7862,29 @@
         }
       }
     },
+    "/v1/transactions/creditcard/avs": {
+      "post": {
+        "tags": [
+          "Card Transactions"
+        ],
+        "summary": "Check a billing address (AVS Only)",
+        "description": "Checks the customer's billing address with the card issuer, using the Address Verification System (AVS), before you charge the card. The check runs for $0: the customer isn't charged and no funds are held. The response always returns `amount: 0`.\n\nThe check works with every card processor.\n\n- **Send the postal code.** Always include `billing.zipCode`. Without it, the address can't be checked.\n- **Reuse the token.** The check doesn't consume a one-time payment token. Send the same `paymentToken` on the sale that follows.\n- **No wallet tokens.** Apple Pay and Google Pay tokens aren't accepted.\n- **No amount.** Don't send `amount`. Any field not listed below is rejected with HTTP 400.\n\nA failed check returns HTTP 200 with `success: false` and code `tx_cc_invalid_avs`. The check passes when the postal code matches, even if the street address doesn't.",
+        "operationId": "ccAvs",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/ccAvs"
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ccAvs"
+          }
+        }
+      }
+    },
     "/v1/transactions/creditcard/capture": {
       "post": {
         "tags": [
@@ -13634,22 +13657,62 @@
         "properties": {
           "subMerchantId": {
             "type": "string",
+            "maxLength": 100,
             "description": "Unique identifier of the submerchant."
           },
-          "token": {
-            "type": "string",
-            "description": "The token value."
-          },
-          "referenceId": {
-            "type": "string",
-            "description": "Your own reference for this transaction. Returned in responses and query results for reconciliation."
+          "paymentToken": {
+            "type": "object",
+            "description": "The card to check: a one-time token from the web component or raw tokenization, or a stored Jupico token. The check doesn't consume a one-time token, so you can send the same token on the sale that follows. Apple Pay and Google Pay tokens aren't accepted.",
+            "required": [
+              "token"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "creditcard"
+                ],
+                "description": "Type of token supplied."
+              },
+              "token": {
+                "type": "object",
+                "description": "Token payload returned by tokenization.",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "jupico",
+                      "vgs",
+                      "vgs-raw"
+                    ],
+                    "description": "Who issued the token. `jupico` is a stored token, `vgs` is a one-time token from the web component, and `vgs-raw` is a one-time token from raw tokenization. Wallet providers (`vgs-applepay`, `vgs-googlepay`, `raw-applepay`, `raw-googlepay`) are rejected with HTTP 400."
+                  },
+                  "token": {
+                    "type": "string",
+                    "description": "The token value."
+                  },
+                  "tokenSessionId": {
+                    "type": "string",
+                    "description": "Token session that created a one-time token. Must belong to the submerchant."
+                  },
+                  "cvv": {
+                    "type": "string",
+                    "pattern": "^[0-9]{3,4}$",
+                    "description": "Card verification code, 3 or 4 digits. A CVV mismatch is reported in `validations.cvv` but doesn't fail the check."
+                  }
+                }
+              }
+            }
           },
           "billing": {
             "type": "object",
             "properties": {
               "address": {
                 "type": "string",
-                "description": "Street address, including number."
+                "description": "Street address, including number. Checked together with `zipCode`."
               },
               "city": {
                 "type": "string",
@@ -13657,7 +13720,7 @@
               },
               "zipCode": {
                 "type": "string",
-                "description": "ZIP or postal code."
+                "description": "ZIP or postal code. Send it on every check: without it, the address can't be checked. Hyphens and spaces are ignored, so ZIP+4 works."
               },
               "state": {
                 "type": "string",
@@ -13666,20 +13729,59 @@
               "country": {
                 "type": "string",
                 "description": "Two-letter ISO 3166-1 country code. Sets which state codes and postal code format are validated."
+              },
+              "email": {
+                "type": "string",
+                "description": "Email address of the payer."
+              },
+              "name": {
+                "type": "string",
+                "description": "Full name of the payer."
+              },
+              "phone": {
+                "type": "string",
+                "description": "Phone number of the payer."
               }
             },
-            "description": "Billing contact and address details for the payer."
+            "description": "Billing address to check against the address the card issuer has on file. Required. Send at least `zipCode`: without the postal code, the address can't be checked."
           },
-          "metadata": {
-            "$ref": "#/components/schemas/metadata"
+          "cardHolderInitiated": {
+            "type": "boolean",
+            "description": "Whether the cardholder initiated the check."
+          },
+          "referenceId": {
+            "type": "string",
+            "maxLength": 36,
+            "description": "Your own reference for this check. Returned in responses and query results for reconciliation."
+          },
+          "omitPermanentToken": {
+            "type": "boolean",
+            "description": "When `true`, the response doesn't include the permanent `paymentToken`."
+          },
+          "source": {
+            "type": "object",
+            "description": "Origin of the request.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "api"
+                ],
+                "description": "Origin of the request. API users can only send `api`."
+              },
+              "sourceId": {
+                "type": "string",
+                "description": "Reserved for Jupico-hosted flows. API users can't send it."
+              }
+            }
           }
         },
         "required": [
           "subMerchantId",
-          "token",
-          "billing",
-          "referenceId"
-        ]
+          "paymentToken",
+          "billing"
+        ],
+        "additionalProperties": false
       },
       "ccCapture": {
         "type": "object",
@@ -15019,7 +15121,6 @@
         }
       },
       "ccAvs": {
-        "description": "submerchantId, token (tokenized cc number) and billing address are provided in order to check them.",
         "required": true,
         "content": {
           "application/json": {
@@ -15027,8 +15128,11 @@
               "$ref": "#/components/schemas/ccAvs"
             },
             "examples": {
-              "Authorization": {
-                "$ref": "#/components/examples/ccAvs"
+              "AvsMostBasicCall": {
+                "$ref": "#/components/examples/ccAvsMostBasicCall"
+              },
+              "AvsFullExample": {
+                "$ref": "#/components/examples/ccAvsFullExample"
               }
             }
           }
@@ -20343,26 +20447,44 @@
         }
       },
       "ccAvs": {
-        "description": "Successful fund capture",
+        "description": "The check ran. Check `success`: a failed check also returns HTTP 200, with `success: false` and code `tx_cc_invalid_avs`.",
         "content": {
           "application/json": {
             "schema": {
               "type": "object",
               "properties": {
+                "success": {
+                  "type": "boolean",
+                  "description": "`true` when the address check passed. `false` when it failed."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Result message. On failure, says which part of the address didn't match."
+                },
+                "code": {
+                  "type": "string",
+                  "description": "Result code. `tx_cc_invalid_avs` when the check failed."
+                },
                 "data": {
                   "type": "object",
                   "properties": {
                     "status": {
                       "type": "string",
-                      "description": "Current status."
+                      "enum": [
+                        "succeeded"
+                      ],
+                      "description": "Result of the check. A successful check is always `succeeded`."
                     },
                     "transactionId": {
                       "type": "string",
-                      "description": "Unique identifier of the original transaction."
+                      "description": "Unique identifier of the check."
                     },
                     "operation": {
                       "type": "string",
-                      "description": "Transaction operation type (for example, sale, authorization, refund)."
+                      "enum": [
+                        "ccCnpAvsOnly"
+                      ],
+                      "description": "Operation type. Always `ccCnpAvsOnly`."
                     },
                     "subMerchantId": {
                       "type": "string",
@@ -20370,51 +20492,37 @@
                     },
                     "amount": {
                       "type": "number",
-                      "description": "The amount of the transaction."
+                      "enum": [
+                        0
+                      ],
+                      "description": "Always `0`. The check doesn't charge the card or hold funds."
                     },
                     "balanceAmount": {
                       "type": "number",
-                      "description": "Remaining balance on the transaction after captures, refunds, and voids."
-                    },
-                    "customerId": {
-                      "type": "string",
-                      "description": "Unique identifier of the customer."
-                    },
-                    "parentId": {
-                      "type": "string",
-                      "description": "Identifier of the parent transaction (for example, the authorization behind a capture)."
-                    },
-                    "referenceNumber": {
-                      "type": "string",
-                      "description": "Processor reference number for the transaction."
-                    },
-                    "referenceId": {
-                      "type": "string",
-                      "description": "Your own reference for this transaction. Returned in responses and query results for reconciliation."
-                    },
-                    "taxAmount": {
-                      "type": "number",
-                      "description": "Sales tax portion of the amount."
+                      "enum": [
+                        0
+                      ],
+                      "description": "Always `0`."
                     },
                     "txDate": {
                       "type": "string",
-                      "description": "Date and time of the transaction (ISO 8601)."
+                      "description": "Date and time of the check."
                     },
-                    "description": {
+                    "referenceNumber": {
                       "type": "string",
-                      "description": "Free-text description."
+                      "description": "Processor reference number for the check."
+                    },
+                    "referenceId": {
+                      "type": "string",
+                      "description": "Your `referenceId`, or a generated one if you didn't send it."
+                    },
+                    "billing": {
+                      "type": "object",
+                      "description": "The billing details you sent."
                     },
                     "paymentMethod": {
                       "type": "object",
                       "properties": {
-                        "type": {
-                          "type": "string",
-                          "description": "The type."
-                        },
-                        "eCheck": {
-                          "type": "object",
-                          "description": "eCheck (ACH) acceptance settings."
-                        },
                         "cc": {
                           "type": "object",
                           "properties": {
@@ -20440,13 +20548,13 @@
                               },
                               "description": "Card details."
                             },
+                            "cardHolderInitiated": {
+                              "type": "boolean",
+                              "description": "True when the cardholder actively initiates the payment; false for merchant-initiated transactions such as recurring charges."
+                            },
                             "networkTransactionID": {
                               "type": "string",
                               "description": "Card network transaction identifier, used for merchant-initiated follow-on transactions."
-                            },
-                            "commercialCardCustomerCode": {
-                              "type": "string",
-                              "description": "Customer code for commercial card (Level 2) processing."
                             },
                             "token": {
                               "type": "string",
@@ -20454,70 +20562,166 @@
                             }
                           },
                           "description": "Card payment method details."
+                        },
+                        "eCheck": {
+                          "type": "object",
+                          "description": "eCheck (ACH) acceptance settings."
+                        },
+                        "type": {
+                          "type": "string",
+                          "description": "The type."
                         }
                       },
                       "description": "Details of the payment method used."
                     },
-                    "approvalNumber": {
-                      "type": "string",
-                      "description": "Approval code returned by the issuing bank."
-                    },
-                    "shipping": {
-                      "type": "string",
-                      "description": "Shipping contact and address details for the order."
-                    },
-                    "billing": {
+                    "paymentToken": {
                       "type": "object",
                       "properties": {
-                        "address": {
+                        "type": {
                           "type": "string",
-                          "description": "Street address, including number."
+                          "description": "Type of token supplied."
                         },
-                        "city": {
-                          "type": "string",
-                          "description": "City name."
-                        },
-                        "zipCode": {
-                          "type": "string",
-                          "description": "ZIP or postal code."
-                        },
-                        "state": {
-                          "type": "string",
-                          "description": "Two-letter US state code."
-                        },
-                        "country": {
-                          "type": "string",
-                          "description": "Two-letter ISO 3166-1 country code."
-                        },
-                        "email": {
-                          "type": "string",
-                          "description": "Email address of the payer."
-                        },
-                        "name": {
-                          "type": "string",
-                          "description": "Full name of the payer."
-                        },
-                        "phone": {
-                          "type": "string",
-                          "description": "Phone number of the payer."
+                        "token": {
+                          "type": "object",
+                          "properties": {
+                            "provider": {
+                              "type": "string",
+                              "description": "Payment provider that issued the token (for example, `jupico`)."
+                            },
+                            "token": {
+                              "type": "string",
+                              "description": "The token value."
+                            },
+                            "cardHolderName": {
+                              "type": "string",
+                              "description": "Name of the cardholder."
+                            },
+                            "expirationMonth": {
+                              "type": "string",
+                              "description": "Two-digit expiration month (01-12)."
+                            },
+                            "expirationYear": {
+                              "type": "string",
+                              "description": "Two-digit expiration year."
+                            },
+                            "logo": {
+                              "type": "string",
+                              "description": "Card brand logo identifier."
+                            },
+                            "cardLogo": {
+                              "type": "string",
+                              "description": "Card brand logo identifier."
+                            },
+                            "last4Digits": {
+                              "type": "string",
+                              "description": "Last 4 digits of the card number."
+                            },
+                            "truncatedCardNumber": {
+                              "type": "string",
+                              "description": "Masked card number."
+                            }
+                          },
+                          "description": "Token payload returned by tokenization."
                         }
                       },
-                      "description": "Billing contact and address details for the payer."
+                      "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
                     },
-                    "success": {
-                      "type": "boolean",
-                      "description": "Whether the request was processed successfully. Declines return HTTP 200 with `success: false`."
-                    },
-                    "message": {
-                      "type": "string",
-                      "description": "Human-readable result message."
-                    },
-                    "code": {
-                      "type": "string",
-                      "description": "Machine-readable result code. See the Error Codes reference."
+                    "validations": {
+                      "type": "object",
+                      "description": "Detailed check results. Not returned by every processor.",
+                      "properties": {
+                        "avs": {
+                          "type": "object",
+                          "description": "Address check results.",
+                          "properties": {
+                            "addressNumber": {
+                              "type": "string",
+                              "enum": [
+                                "pass",
+                                "fail",
+                                "unknown",
+                                "not-supported"
+                              ],
+                              "description": "Result for the street address."
+                            },
+                            "addressPostalCode": {
+                              "type": "string",
+                              "enum": [
+                                "pass",
+                                "fail",
+                                "unknown",
+                                "not-supported"
+                              ],
+                              "description": "Result for the postal code."
+                            }
+                          }
+                        },
+                        "cvv": {
+                          "type": "object",
+                          "description": "CVV check result.",
+                          "properties": {
+                            "cvcCheck": {
+                              "type": "string",
+                              "enum": [
+                                "pass",
+                                "fail",
+                                "unknown",
+                                "not-supported"
+                              ],
+                              "description": "Result of the card verification code check."
+                            }
+                          }
+                        }
+                      }
                     }
-                  },
-                  "description": "The response payload."
+                  }
+                }
+              }
+            },
+            "examples": {
+              "AvsPassed": {
+                "summary": "Address check passed",
+                "value": {
+                  "success": true,
+                  "message": "succeeded",
+                  "code": "ok",
+                  "data": {
+                    "status": "succeeded",
+                    "transactionId": "0f6c2d4e-8a1b-4c3d-9e7f-5a6b7c8d9e01",
+                    "operation": "ccCnpAvsOnly",
+                    "subMerchantId": "jpt-sim-md-1",
+                    "amount": 0,
+                    "balanceAmount": 0,
+                    "txDate": "Fri Dec 11 2026 14:32:10 GMT+0000 (Coordinated Universal Time)",
+                    "referenceNumber": "7c1e9a52-3b4d-4f6e-8a90-1b2c3d4e5f60",
+                    "referenceId": "2b174787-bb93-40a4-8343-c7c9785c11a2",
+                    "billing": {
+                      "address": "123 Silent Hill",
+                      "zipCode": "12345"
+                    },
+                    "validations": {
+                      "avs": {
+                        "addressNumber": "pass",
+                        "addressPostalCode": "pass"
+                      },
+                      "cvv": {
+                        "cvcCheck": "pass"
+                      }
+                    }
+                  }
+                }
+              },
+              "AvsFailed": {
+                "summary": "Address check failed",
+                "value": {
+                  "success": false,
+                  "message": "Card verification failed. The card postal code and address are incorrect.",
+                  "code": "tx_cc_invalid_avs",
+                  "data": {
+                    "operation": "ccCnpAvsOnly",
+                    "addressNumber": "fail",
+                    "addressPostalCode": "fail"
+                  }
                 }
               }
             }
@@ -28859,25 +29063,6 @@
           }
         }
       },
-      "ccAvs": {
-        "summary": "Example request",
-        "value": {
-          "subMerchantId": "jpt-sim-md-1",
-          "billing": {
-            "address": "123 Silent Hill",
-            "city": "Danbury",
-            "zipCode": "12345",
-            "state": "CT",
-            "country": "US",
-            "email": "mail@mail.com",
-            "name": "John Doe",
-            "phone": "123123123"
-          },
-          "metadata": {
-            "test": "test"
-          }
-        }
-      },
       "ccCapture": {
         "summary": "Example request",
         "value": {
@@ -29207,6 +29392,53 @@
           "accountHolderName": "John Doe",
           "accountNumber": "12312311",
           "routingNumber": "122187238"
+        }
+      },
+      "ccAvsMostBasicCall": {
+        "summary": "Basic call",
+        "value": {
+          "subMerchantId": "jpt-sim-md-1",
+          "paymentToken": {
+            "type": "creditcard",
+            "token": {
+              "provider": "jupico",
+              "token": "5dd19881-b437-42b0-9c9b-7773ebb598eb"
+            }
+          },
+          "billing": {
+            "address": "123 Silent Hill",
+            "zipCode": "12345"
+          }
+        }
+      },
+      "ccAvsFullExample": {
+        "summary": "One-time token from the web component",
+        "value": {
+          "subMerchantId": "jpt-sim-md-1",
+          "paymentToken": {
+            "type": "creditcard",
+            "token": {
+              "provider": "vgs",
+              "token": "tok_sandbox_4q9Bq8dXUJvXs3sCbDmhzU",
+              "tokenSessionId": "8b1c6f0e-2a8d-4f6b-9a51-3a2f1d7e9c40",
+              "cvv": "123"
+            }
+          },
+          "billing": {
+            "name": "John Doe",
+            "address": "123 Silent Hill",
+            "city": "Danbury",
+            "state": "CT",
+            "zipCode": "12345",
+            "country": "US",
+            "email": "mail@mail.com",
+            "phone": "123123123"
+          },
+          "cardHolderInitiated": true,
+          "referenceId": "2b174787-bb93-40a4-8343-c7c9785c11a2",
+          "source": {
+            "type": "api"
+          }
         }
       }
     }
