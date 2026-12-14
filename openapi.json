@@ -7868,7 +7868,7 @@
           "Card Transactions"
         ],
         "summary": "Check a billing address (AVS Only)",
-        "description": "Checks the customer's billing address with the card issuer, using the Address Verification System (AVS), before you charge the card. The check runs for $0: the customer isn't charged and no funds are held. The response always returns `amount: 0`.\n\nThe check works with every card processor.\n\n- **Send the postal code.** Always include `billing.zipCode`. Without it, the address can't be checked.\n- **Reuse the token.** The check doesn't consume a one-time payment token. Send the same `paymentToken` on the sale that follows.\n- **No wallet tokens.** Apple Pay and Google Pay tokens aren't accepted.\n- **No amount.** Don't send `amount`. Any field not listed below is rejected with HTTP 400.\n\nA failed check returns HTTP 200 with `success: false` and code `tx_cc_invalid_avs`. The check passes when the postal code matches, even if the street address doesn't.",
+        "description": "Checks the customer's billing address with the card issuer, using the Address Verification System (AVS), before you charge the card. The check runs for $0: the customer isn't charged and no funds are held. The response always returns `amount: 0`.\n\nThe check works with every card processor.\n\n- **Send the postal code.** Always include `billing.zipCode`. Without it, the address can't be checked.\n- **Reuse the token.** The check doesn't consume a one-time payment token. Send the same `paymentToken` on the sale that follows.\n- **No wallet tokens.** Apple Pay and Google Pay tokens aren't accepted.\n\nA failed check returns HTTP 200 with `success: false` and code `tx_cc_invalid_avs`.",
         "operationId": "ccAvs",
         "requestBody": {
           "$ref": "#/components/requestBodies/ccAvs"
@@ -13753,27 +13753,6 @@
             "type": "string",
             "maxLength": 36,
             "description": "Your own reference for this check. Returned in responses and query results for reconciliation."
-          },
-          "omitPermanentToken": {
-            "type": "boolean",
-            "description": "When `true`, the response doesn't include the permanent `paymentToken`."
-          },
-          "source": {
-            "type": "object",
-            "description": "Origin of the request.",
-            "properties": {
-              "type": {
-                "type": "string",
-                "enum": [
-                  "api"
-                ],
-                "description": "Origin of the request. API users can only send `api`."
-              },
-              "sourceId": {
-                "type": "string",
-                "description": "Reserved for Jupico-hosted flows. API users can't send it."
-              }
-            }
           }
         },
         "required": [
@@ -29435,10 +29414,7 @@
             "phone": "123123123"
           },
           "cardHolderInitiated": true,
-          "referenceId": "2b174787-bb93-40a4-8343-c7c9785c11a2",
-          "source": {
-            "type": "api"
-          }
+          "referenceId": "2b174787-bb93-40a4-8343-c7c9785c11a2"
         }
       }
     }
