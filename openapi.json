@@ -13662,50 +13662,17 @@
           },
           "paymentToken": {
             "type": "object",
-            "description": "The card to check: a one-time token from the web component or raw tokenization, or a stored Jupico token. The check doesn't consume a one-time token, so you can send the same token on the sale that follows. Apple Pay and Google Pay tokens aren't accepted.",
-            "required": [
-              "token"
-            ],
             "properties": {
               "type": {
                 "type": "string",
-                "enum": [
-                  "creditcard"
-                ],
                 "description": "Type of token supplied."
               },
               "token": {
                 "type": "object",
-                "description": "Token payload returned by tokenization.",
-                "required": [
-                  "token"
-                ],
-                "properties": {
-                  "provider": {
-                    "type": "string",
-                    "enum": [
-                      "jupico",
-                      "vgs",
-                      "vgs-raw"
-                    ],
-                    "description": "Who issued the token. `jupico` is a stored token, `vgs` is a one-time token from the web component, and `vgs-raw` is a one-time token from raw tokenization. Wallet providers (`vgs-applepay`, `vgs-googlepay`, `raw-applepay`, `raw-googlepay`) are rejected with HTTP 400."
-                  },
-                  "token": {
-                    "type": "string",
-                    "description": "The token value."
-                  },
-                  "tokenSessionId": {
-                    "type": "string",
-                    "description": "Token session that created a one-time token. Must belong to the submerchant."
-                  },
-                  "cvv": {
-                    "type": "string",
-                    "pattern": "^[0-9]{3,4}$",
-                    "description": "Card verification code, 3 or 4 digits. A CVV mismatch is reported in `validations.cvv` but doesn't fail the check."
-                  }
-                }
+                "description": "Token payload returned by tokenization."
               }
-            }
+            },
+            "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
           },
           "billing": {
             "type": "object",
