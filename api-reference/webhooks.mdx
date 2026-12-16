@@ -112,6 +112,7 @@ Jupico emits webhooks across onboarding, disputes, payouts, subscriptions, insta
 
   <Accordion title="Transactions">
     - `onCardPresentTransactionCreated` — a card-present transaction has been created.
+    - `onCardPresentTransactionTipAdjusted` — a terminal tip changed the original payment total. See [Card-present tip adjustments](#card-present-tip-adjustments).
     - `onEcheckReturnCreated` — the bank returned an eCheck (ACH) payment. Sent for every ACH return, whether the payment was funded or not. See [eCheck return payloads](#echeck-return-payloads).
   </Accordion>
 
@@ -567,6 +568,26 @@ Jupico emits webhooks across onboarding, disputes, payouts, subscriptions, insta
 ```
 
 </CodeGroup>
+
+## Card-present tip adjustments
+
+For ValorPay terminals, configure a [webhook URL](/api-reference/webhooks#subscribing-to-events) and enable **Card Present Tip Adjusted** under **Transactions** for your product. This event is off by default and separate from **Card Present Created**.
+
+When you receive `onCardPresentTransactionTipAdjusted`, update the existing transaction. The payload follows `onCardPresentTransactionCreated` and adds `data.transaction.previousAmount`. This excerpt shows a payment of 435.29 after a tip of 40.00.
+
+```json Amount fields only
+{
+  "event": "onCardPresentTransactionTipAdjusted",
+  "data": {
+    "transaction": {
+      "previousAmount": 435.29,
+      "amount": 475.29
+    }
+  }
+}
+```
+
+Use `amount` as the new total. Adding the tip to that value or recording a second sale would overstate revenue. Reconcile the transaction if the previous amount differs from your records.
 
 ## eCheck return payloads
 

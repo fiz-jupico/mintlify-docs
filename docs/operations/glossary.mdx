@@ -32,9 +32,9 @@ This glossary defines the key payments industry terms used throughout Jupico doc
 
 **Automated Clearing House (ACH) Debit** — Funds are electronically debited from a bank account.
 
-**Automated Clearing House (ACH) Refund** — A returned ACH transaction.
+**Automated Clearing House (ACH) Refund** — A merchant sends funds back to the customer after an ACH debit settles.
 
-**Automated Clearing House (ACH) Return** — A failed ACH transaction.
+**Automated Clearing House (ACH) Return** — The bank sends an ACH payment back before or after funding. See [Returns and refunds](/docs/payments/ach-echeck#returns-and-refunds).
 
 ---
 
@@ -106,9 +106,9 @@ This glossary defines the key payments industry terms used throughout Jupico doc
 
 **eCheck** — An electronic form of a check.
 
-**eCheck Refund** — A reversed eCheck.
+**eCheck Refund** — A merchant-initiated refund of a settled ACH debit.
 
-**eCheck Return** — A failed eCheck.
+**eCheck Return** — An ACH return. The bank can return the payment before funding (non-funded) or after funding (funded).
 
 **Electronic Funds Transfer (EFT)** — EFT is an electronic way of transferring money from one bank account to another without the need for bank interaction. One of the most commonly used EFT programs is direct deposit, which allows for payroll to be deposited straight into an employee's bank account.
 
@@ -282,7 +282,7 @@ This glossary defines the key payments industry terms used throughout Jupico doc
 
 **Termination Rights** — The right to end a payment processing contract that already exists.
 
-**Tokenization** — The process of encrypting payment card information into a "token." This token is a hashed version of the card that uses encryption to protect the cardholder's personal information. This technology allows for "card on file" processing without putting the cardholder or the payment card network at risk. Tokenization is regulated by the PCI standard, and any provider of the service must be certified and audited before use.
+**Tokenization** — Replacing payment details with a reference. In Jupico, a [one-time token](/docs/payments/tokenization#one-time-token) is for immediate use. A permanent token can support future payments with the customer's consent.
 
 ---
 
