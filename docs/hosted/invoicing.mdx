@@ -50,6 +50,10 @@ An invoice should include:
 - **Payment methods** — which options the customer can use to pay
 - **Metadata** — key-value pairs for reconciliation and reporting
 
+## Prepare an invoice request
+
+In the [create invoice examples](/api-reference/invoices/create-an-invoice), use your own `subMerchantId` and a `customerId` for that submerchant. Replace the redirect URLs with your own HTTPS destinations. Set `date` and `dueDate` for the invoice you are issuing. For payment due on receipt, use the same timestamp for both. Choose a current or future due date when you [update an invoice](/api-reference/invoices/update-an-invoice).
+
 ## Status model
 
 Design your platform to handle the full invoice status lifecycle:

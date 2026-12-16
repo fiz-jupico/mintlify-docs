@@ -89,10 +89,29 @@ Always send both `card` and `ach`, using `enabled: false` for a service the merc
 To change the selection while the submerchant is still in `review` status, send `services` to [Update Submerchant](/api-reference/provisioning/update-a-submerchant). The field is optional there — omit it to leave the current selection unchanged, or send it with the full intended selection to replace it. Once the submerchant is activated, the selection can no longer be changed through the API.
 
 <Warning>
-  **Breaking change — action required.** `services` is becoming a required field on Create Submerchant. Until enforcement begins, requests that omit it still succeed; after that, they are rejected with `provisioning_no_service_selected`. Add `services` to your Create Submerchant calls now so your integration keeps working when the change goes live.
+  Include `services` on every create request. The [create submerchant schema](/api-reference/provisioning/create-a-submerchant) requires it. Avoid relying on an implicit service selection.
 </Warning>
 
 See the [Error Codes reference](/api-reference/error-codes) for the full list of provisioning rejection reasons.
+
+## Customer contact on receipts
+
+Set `identity.business.customerContact` when you [create](/api-reference/provisioning/create-a-submerchant) or [update](/api-reference/provisioning/update-a-submerchant) a submerchant. You can also prefill it on an [onboarding invite](/docs/onboarding/flex-onboarding). Both fields are optional. Use the business phone format for `phone` (up to 15 characters) and a valid email address for `email` (up to 150 characters).
+
+```json Business details excerpt
+{
+  "identity": {
+    "business": {
+      "customerContact": {
+        "phone": "3125550100",
+        "email": "support@example.com"
+      }
+    }
+  }
+}
+```
+
+Receipts use the customer contact phone when available, then the business phone. If you omit the customer contact email, the receipt omits the email. Owner and onboarding contact details stay private.
 
 ## What happens next
 

@@ -25,7 +25,7 @@ Once those three pieces exist, Jupico runs the recurring billing lifecycle accor
 
 <CardGroup cols={2}>
   <Card title="Use Subscriptions" icon="arrows-rotate">
-    Choose Subscriptions when the customer is paying for an ongoing service, membership, dues program, or any other repeat-billing arrangement with no defined end point.
+    Choose Subscriptions when the customer is paying for a recurring service or membership. A plan can have a fixed number of billing cycles.
   </Card>
 
   <Card title="Use Installments" icon="list-ol">
@@ -66,6 +66,31 @@ Schedules define billing phases within a plan. Pricing models define where the c
 | Plan-defined | `free`, `flat` | The plan fully defines the amount. |
 | Customer-selected | `flatTiered`, `perModule`, `perUsageTiered` | The plan defines the options; the subscription selects the applicable option at enrollment. |
 | Quantity-driven | `perUsageQuantity`, `perUsageVolume` | The subscription or usage data provides the quantity or volume applied to plan rules. |
+
+## Enroll a customer through the API
+
+Use [Create a subscription](/api-reference/subscriptions/create-a-subscription) with an active plan, an existing customer, and a [permanent Jupico token](/docs/payments/tokenization#permanent-token). Replace the IDs and token with values for the same submerchant. This example uses a flat-rate card plan.
+
+```json
+{
+  "subMerchantId": "jpt-sim-md-1",
+  "planId": "<active-plan-id>",
+  "customerId": "<customer-id>",
+  "paymentToken": {
+    "type": "creditcard",
+    "token": { "provider": "jupico", "token": "<permanent-card-token>" }
+  }
+}
+```
+
+- Omit the CVV. For `paymentToken.type` of `echeck`, also send `transactionParams.eCheck.authorizationType` as `web` or `ppd`.
+- If any schedule uses pricing other than `free` or `flat`, include `schedules` with the plan's schedule IDs and the applicable selections. For `perModule`, send an array of objects such as `[{"moduleId":"<module-id>"}]` in `pricingModel.selectedModules`. See [Field validation rules](/api-reference/field-validation-rules).
+
+## Enroll a customer in Backoffice
+
+From an active plan's subscribers view, choose **Subscribe** for a customer with a saved payment method. Review the charge and obtain consent before submitting. The form charges the customer on submission and cannot submit plans that require customer pricing selections.
+
+Use **Send invite** or **Copy link** when the plan has a hosted signup page and the customer will complete enrollment.
 
 ## Typical lifecycle
 
@@ -129,6 +154,10 @@ Handle `onSubscriptionExecutionFailed` explicitly: it is how you find out a cust
 <Warning>
   Subscription events are opt-in. New products are subscribed to the onboarding events only, so you must ask your Jupico account team to enable the subscription and subscription execution events for your product. Until they do, the events are never sent and are not queued for later. See [Subscribing to events](/api-reference/webhooks#subscribing-to-events).
 </Warning>
+
+## Update or cancel an existing subscription
+
+In Backoffice, choose **Update** or **Cancel** from the plan's subscriber list or the customer's record. Each link works once, expires after 24 hours, and applies only to the selected subscriber and action. These links work even if the plan has no hosted signup page. The 24-hour rule applies to these actions only.
 
 ## Custom billing rules
 

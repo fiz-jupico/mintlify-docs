@@ -16,7 +16,7 @@ Use the Jupico Backoffice to send trackable invite links. You can send invites i
 
 ### Onboarding Invites API
 
-Use the [Onboarding Invites API](/api-reference/onboarding-invites/create-an-invite) (`POST /v1/onboarding/invites`) for automated or embedded invite workflows. The API lets you send onboarding links programmatically and pre-fill the application with existing merchant data, reducing the information merchants need to enter themselves.
+Use [Create an invite](/api-reference/onboarding-invites/create-an-invite) (`POST /v1/onboardinginvites`) to prepare an invite without sending it. To email the link immediately, call [Create and send an invite](/api-reference/onboarding-invites/create-and-send-an-invite) (`POST /v1/onboardinginvites/createandsend`). You can also [send an existing invite](/api-reference/onboarding-invites/send-an-invite).
 
 ## How it works
 
@@ -50,7 +50,7 @@ Use the [Onboarding Invites API](/api-reference/onboarding-invites/create-an-inv
 
 ## What can be pre-filled
 
-All standard onboarding fields support pre-fill. Use the following reference when building your pre-fill payload.
+Use the fields supported by the invite type you choose. To prefill a customer-facing phone or email, see [Customer contact on receipts](/docs/onboarding/provisioning-api#customer-contact-on-receipts).
 
 | Category | Fields |
 | --- | --- |
@@ -63,6 +63,39 @@ All standard onboarding fields support pre-fill. Use the following reference whe
 <Tip>
   Pre-filling reduces friction for the merchant and lowers the chance of data-entry errors. Fill in everything you already know about the merchant before sending the invite.
 </Tip>
+
+## Scheduled fees
+
+An invite can have several fees for the same period. Use `fees.platform.perPeriod` for platform fees and `fees.spProduct.perPeriod` for processing fees. For bulk creation, put the fees on each invite in `invites`.
+
+This excerpt shows two monthly platform fees on one invite. Each has a distinct `feeScheduleId`. If you omit the ID, Jupico generates one. The optional description can contain up to 100 characters.
+
+```json
+{
+  "fees": {
+    "platform": {
+      "perPeriod": [
+        {
+          "feeScheduleId": "3f1c2a9e-8b7d-4c5e-9a61-2d4f8e0b7c13",
+          "period": "monthly",
+          "fixed": 25,
+          "status": "enabled",
+          "description": "Platform subscription"
+        },
+        {
+          "feeScheduleId": "c23b205a-244b-4962-9337-a5b68f1c874e",
+          "period": "monthly",
+          "fixed": 3,
+          "status": "enabled",
+          "description": "Reporting"
+        }
+      ]
+    }
+  }
+}
+```
+
+Keep the returned IDs when [updating an invite](/api-reference/onboarding-invites/update-an-invite). Each ID must be unique within its list. Jupico bills each fee separately once per period, even if the application displays a combined monthly total. A prorated fee includes the day of the charge.
 
 ## Operational notes
 
