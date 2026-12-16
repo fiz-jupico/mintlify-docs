@@ -29,15 +29,18 @@ Call [`POST /v1/tokenization/creditcard/raw`](/api-reference/tokenization/tokeni
 
 ### Before you start
 
-- Your API user needs raw tokenization access, and card tokenization must be enabled for the product and the submerchant. Ask your Jupico contact to set this up.
+- Confirm that card tokenization is enabled for your product and the submerchant.
+- Create a [Raw tokenization API key](/api-reference/authentication#manage-api-keys-in-backoffice) for this call. Use a separate Standard key for the sale or authorization.
 - This endpoint runs on its own host. Use the server URL shown in the [API reference](/api-reference/tokenization/tokenize-raw-card-data), not the platform host.
 
 ### Send the request
 
+Use the credentials for your Raw tokenization key. The example includes the optional `Cvv` field.
+
 ```bash
 curl --location 'https://sandbox-raw-tokenization.jupico.com/v1/tokenization/creditcard/raw' \
   --header 'Content-Type: application/json' \
-  --header 'Authorization: Basic <base64 of apiUser:password>' \
+  --user "$RAW_API_USERNAME:$RAW_API_PASSWORD" \
   --data '{
     "subMerchantId": "jpt-sim-md-1",
     "CardHolderName": "John Doe",
@@ -52,14 +55,16 @@ curl --location 'https://sandbox-raw-tokenization.jupico.com/v1/tokenization/cre
 
 ### Use the token
 
-The response contains `data.paymentToken`. Store it with the customer record, then send it as the `paymentToken` on later transactions:
+Set `paymentToken` in your transaction request to the complete `data.paymentToken` object from the response. The following example shows just that part of the request.
 
 ```json
-"paymentToken": {
-  "type": "creditcard",
-  "token": {
-    "provider": "jupico",
-    "token": "5dd19881-b437-42b0-9c9b-7773ebb598eb"
+{
+  "paymentToken": {
+    "type": "creditcard",
+    "token": {
+      "provider": "jupico",
+      "token": "5dd19881-b437-42b0-9c9b-7773ebb598eb"
+    }
   }
 }
 ```

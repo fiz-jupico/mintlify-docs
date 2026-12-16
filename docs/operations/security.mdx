@@ -53,11 +53,11 @@ Ensure your integration meets these baseline requirements before going live:
 ## PCI DSS Compliance
 
 <Tip>
-  Using Jupico's web components for tokenization keeps raw card data out of your environment entirely — this dramatically reduces your PCI scope.
+  If you use the [card web component](/docs/payments/web-components), the customer enters card details in the component and your backend receives a token.
 </Tip>
 
 - **PCI Level 1 Certification:** Jupico is in the process of completing PCI Level 1 certification, demonstrating its commitment to the highest standards of payment security.
-- **Tokenization and PCI Scope:** By using Jupico's tokenization features, raw cardholder data never touches your servers. This keeps your integration out of PCI scope for card data storage.
+- With [raw card tokenization](/docs/payments/cards/card-tokenization#tokenize-raw-card-data), your server handles card numbers. Review the requirements for that integration with your compliance team.
 - **Security Best Practices:** Follow application security best practices including input validation, secure coding techniques, and regular security assessments.
 
 ## Incident Response

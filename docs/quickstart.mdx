@@ -134,7 +134,7 @@ Before you start, make sure you have:
     For complete component setup — properties, callbacks, and a full working page — see [Web Components](/docs/payments/web-components).
   </Step>
   <Step title="Run a test transaction">
-    After tokenization succeeds, send the returned payment token from your front end to your backend. Your backend can then create a transaction request through the Transaction API.
+    For a web component payment, send the one-time token to your backend and use it as [`paymentToken.data`](/docs/payments/tokenization#one-time-token). The sandbox sale below uses a pre-tokenized card so you can try it before you build the form.
 
     Choose the transaction type that matches your use case:
 
@@ -175,7 +175,7 @@ Before you start, make sure you have:
 
     **Example test card**
 
-    Use cardholder name **any value**, expiration **12/25**, and CVV **123**.
+    Use cardholder name **any value**, expiration **12/28**, and CVV **123**.
 
     | Card Type | Card Number |
     | --- | --- |

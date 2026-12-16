@@ -76,7 +76,12 @@ Use Backoffice to create and manage your organization's API keys.
     Choose **API Keys** from the top navigation to review existing keys.
   </Step>
   <Step title="Create a new key">
-    Select **New API Key** in the top right and complete the required fields, including a unique key name.
+    Select **New API Key**, enter a unique name, and choose the key type.
+
+    - **Standard** is the default for platform requests such as sales and authorizations.
+    - **Raw tokenization** lets you call the [raw card tokenization endpoint](/api-reference/tokenization/tokenize-raw-card-data) only. Use separate Standard credentials to charge the resulting token.
+
+    You cannot change a key's type after creation. Create a separate key if you need the other type.
   </Step>
   <Step title="Store the key securely">
     Save the generated credential in your secret manager. Jupico does not display it again.

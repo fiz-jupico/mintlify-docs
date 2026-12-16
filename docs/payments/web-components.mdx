@@ -58,12 +58,11 @@ tokenizationForm.id = "form-id";
 tokenizationForm.sessions = response.data.sessions;
 
 tokenizationForm.submitSuccess = function (event) {
-  console.log("Credit Card Tokenization Success", event);
   // Send event.oneTimeToken to your backend
 };
 
 tokenizationForm.validationError = function (event) {
-  console.log("Credit Card Validation Error", event);
+  // Show a validation message in your checkout.
 };
 
 document.getElementById("tokenization-container").appendChild(tokenizationForm);
@@ -109,12 +108,11 @@ echeckForm.sessions = response.data.sessions;
 echeckForm.isRequired = true;
 
 echeckForm.submitSuccess = function (event) {
-  console.log("Echeck Tokenization Success", event);
   // Send event.oneTimeToken to your backend
 };
 
 echeckForm.validationError = function (event) {
-  console.log("Echeck Validation Error", event);
+  // Show a validation message in your checkout.
 };
 
 document.getElementById("tokenization-container").appendChild(echeckForm);
@@ -129,6 +127,8 @@ document.getElementById("echeck-pay-button").addEventListener("click", function 
 ```
 
 ## Full integration example
+
+Implement `/obtain-authorization` on your own server before running this example. The example sends a same-origin POST to that route. Have it [create a browser session](/api-reference/session/create-a-browser-session) and return the JSON response with `data.sessions`. Keep API credentials on the server.
 
 The example below shows all four components — credit card, eCheck, Apple Pay, and Google Pay — initialized from a single authorization session and appended to the same container.
 
@@ -173,7 +173,7 @@ The example below shows all four components — credit card, eCheck, Apple Pay, 
        ====================================================== */
     document.addEventListener("DOMContentLoaded", function () {
 
-      fetch("http://your-appserver.com/obtain-authorization", { ... })
+      fetch("/obtain-authorization", { method: "POST" })
         .then(response => response.json())
         .then(response => {
 
@@ -229,11 +229,11 @@ The example below shows all four components — credit card, eCheck, Apple Pay, 
          CREDIT CARD TOKENIZATION CALLBACKS
          ====================================================== */
       function handleSubmitSuccessEventTokenizationForm(event) {
-        console.log("Credit Card Tokenization Success", event);
+        // Send event.oneTimeToken to your backend.
       }
 
       function handleValidationErrorEventTokenizationForm(event) {
-        console.log("Credit Card Validation Error", event);
+        // Show a validation message in your checkout.
       }
 
       /* Trigger credit card tokenization */
@@ -254,11 +254,11 @@ The example below shows all four components — credit card, eCheck, Apple Pay, 
          ECHECK / BANK ACCOUNT CALLBACKS
          ====================================================== */
       function handleBankAccountSuccessEvent(event) {
-        console.log("Echeck Tokenization Success", event);
+        // Send event.oneTimeToken to your backend.
       }
 
       function handleBankAccountErrorEvent(event) {
-        console.log("Echeck Validation Error", event);
+        // Show a validation message in your checkout.
       }
 
       /* Trigger echeck tokenization */
@@ -281,12 +281,12 @@ The example below shows all four components — credit card, eCheck, Apple Pay, 
 
       /* Apple Pay */
       function handleApplePayAuthorization(event) {
-        console.log("Apple Pay Authorization Event", event);
+        // On success, forward the wallet token to your backend.
       }
 
       /* Google Pay */
       function handleGooglePayAuthorization(event) {
-        console.log("Google Pay Authorization Event", event);
+        // On success, forward the wallet token to your backend.
       }
     });
   </script>

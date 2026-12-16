@@ -84,11 +84,13 @@ The token is permanent. Store it with the customer record and keep it on your ba
 Send the whole `paymentToken` object on an [eCheck sale](/api-reference/echeck-transactions/process-an-echeck-sale):
 
 ```json
-"paymentToken": {
-  "type": "echeck",
-  "token": {
-    "provider": "jupico",
-    "token": "8b728fb4-976c-43c1-8402-04c23ac18861"
+{
+  "paymentToken": {
+    "type": "echeck",
+    "token": {
+      "provider": "jupico",
+      "token": "8b728fb4-976c-43c1-8402-04c23ac18861"
+    }
   }
 }
 ```
