@@ -99,6 +99,7 @@
             "pages": [
               "docs/operations/security",
               "docs/operations/enhanced-card-verification",
+              "docs/operations/card-testing",
               "docs/operations/tax-withholding",
               "docs/operations/go-live-checklist",
               "docs/operations/glossary"

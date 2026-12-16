@@ -1,0 +1,115 @@
+---
+title: "Protect your checkout from card testing attacks"
+sidebarTitle: "Card testing"
+description: "Recognize card testing attacks on your checkout, build bot and velocity controls into your Jupico integration, and respond quickly when an attack is underway."
+keywords:
+  - "card testing"
+  - "enumeration"
+  - "fraud"
+  - "VAMP"
+  - "velocity limits"
+  - "bot detection"
+---
+
+Card testing (also called enumeration) is when fraudsters use automated scripts to run stolen or generated card numbers through a checkout to learn which cards work. Attacks usually arrive as hundreds or thousands of small authorizations in a short window, and most of them are declined. This guide explains how to recognize an attack, which controls to build into your checkout and your Jupico integration, and what to do when an attack is underway.
+
+## Why card testing matters
+
+Even when the attempts themselves lose no money, card testing hurts your merchants and your platform:
+
+- **Authorization fees:** every attempt is charged, whether it is approved or declined.
+- **Disputes:** approved test charges turn into fraud reports and disputes once the real cardholders notice them.
+- **Card network monitoring:** Visa's Acquirer Monitoring Program (VAMP) tracks an enumeration ratio for each merchant: enumerated authorizations (approved and declined) divided by all authorizations (approved and declined). Visa's published thresholds are a ratio of 20% or more together with at least 300,000 enumerated transactions. A merchant that crosses them can face fines, and the acquirer is expected to keep its merchants below these thresholds, so the impact reaches the payment facilitator and its sponsor bank too.
+- **Issuer trust:** repeated attacks raise decline rates for your merchants' legitimate customers.
+
+Controls work best in layers. No single control stops a determined attacker.
+
+## Signs of an attack
+
+Watch for these patterns in your transaction data and API responses:
+
+- A sudden jump in authorization volume, especially outside a merchant's normal business hours.
+- A high decline rate, with many declines for an invalid card number, incorrect CVV, AVS mismatch, or "do not honor".
+- Many small transactions, often under $5, or the same amount repeated.
+- Many different card numbers from the same IP address, device, session, email address, or customer record.
+- Card numbers that share the same first six to eight digits (BIN) or look sequential.
+- Activity on pages that don't usually see volume, such as a public donation form, a guest invoice page, or an "add a payment method" screen.
+- A spike in saved cards or new customer records with throwaway names and email addresses.
+
+Any one of these can happen for normal reasons. Two or more at the same time usually mean an attack.
+
+## Prevention: checkout and bot controls
+
+The goal is to make it expensive for a script to reach the payment step at all.
+
+- **Add bot detection to every page that accepts a card.** Use an invisible or risk-based challenge such as Google reCAPTCHA v3, hCaptcha, or Cloudflare Turnstile, and verify the token on your server before you call Jupico. Show a visible challenge only when the risk score is high, so legitimate customers aren't slowed down.
+- **Protect public and guest pages first.** Donation forms, guest checkout, invoice payment links, and card-update pages are the most common targets, because anyone can reach them without an account.
+- **Create checkout sessions on your server.** Issue a single-use session token when the page loads, and reject payment requests that don't carry a valid, unexpired one. This stops scripts from posting straight to your payment endpoint.
+- **Put a web application firewall (WAF) in front of checkout.** Block traffic from known bad IP ranges, data centers, and headless browsers, and rate-limit requests at the edge.
+- **Return generic decline messages.** Show customers something like "Your payment could not be completed. Please try another card." Never reveal whether the card number, CVV, expiration date, or ZIP code caused the decline, because detailed reasons tell an attacker which parts of a card are valid. Keep the detailed decline codes in your logs.
+- **Require sign-in where it makes sense.** If your merchants' customers already have accounts, require sign-in before a card can be saved or charged.
+
+## Prevention: velocity and transaction rules
+
+Velocity limits stop attacks that get past bot detection. Track attempts in your own system, and block or challenge them before the request reaches Jupico. The thresholds below are starting points. Tune them to each merchant's normal traffic.
+
+| Rule | Suggested starting point |
+| --- | --- |
+| Declines per IP address or device | Block after 3 to 5 declines in 10 minutes |
+| Distinct cards per session, device, or customer | Block after 3 different cards in 1 hour |
+| Attempts per email address or customer record | Challenge after 5 attempts in 1 hour |
+| Merchant-wide decline rate | Alert, and turn on stricter controls, when declines run well above the merchant's normal rate |
+| Minimum transaction amount | Set a floor that fits the merchant, for example $5 for donations |
+
+Also:
+
+- **Require CVV and billing ZIP code** on every card-not-present payment, and decline or hold payments with a CVV mismatch. [Enhanced Card Verification](/docs/operations/enhanced-card-verification) can make these pass or decline decisions for you at the merchant level.
+- **Limit card saving.** If a merchant doesn't need stored cards, configure checkout so cards can't be saved. Where saving is needed, apply the same velocity limits to the "add a card" flow as to payments.
+- **Don't retry duplicates automatically.** Jupico rejects a repeated transaction with the [`tx_cc_duplicate`](/api-reference/error-codes) error (HTTP 400, "Transaction duplicated."). Don't resubmit automatically when you receive it, and treat a run of duplicates as a possible sign of scripted traffic.
+
+## Securing your Jupico integration
+
+Attackers sometimes skip the checkout page and use a platform's own credentials. Protect your connection to Jupico as carefully as your checkout. See [Security](/docs/operations/security) for the full set of integration practices.
+
+- **Keep API keys on your server.** Never put Jupico API keys in browser code, mobile apps, or public repositories. Every call to the Jupico API should come from your back end.
+- **Keep your production IP allowlist current.** In production, Jupico accepts API calls only from IP addresses you have allowlisted. Remove addresses you no longer use, and tell your Jupico account team right away if a server or key may have been exposed. See the [go-live checklist](/api-reference/go-live-checklist) for how allowlisting works.
+- **Rotate API keys** after any suspected exposure and after staff with access leave. You manage keys in Backoffice under [Developer > API Keys](/api-reference/authentication#manage-api-keys-in-backoffice).
+- **Use Jupico [web components](/docs/payments/web-components) for card entry where you can.** Card data is tokenized by Jupico and never touches your servers, which reduces your PCI scope. Pair web components with the bot and velocity controls above, because tokenization alone doesn't stop automated attempts.
+- **Monitor declines in real time.** Feed the decline codes from your API responses into the alerts described in [Signs of an attack](#signs-of-an-attack). If you use hosted pages, ask your account team to enable the `onHostedSessionSaleFailed` webhook, and subscribe to dispute events to catch approved test charges that come back as disputes. See the [webhook event catalog](/api-reference/webhooks#event-catalog).
+
+## Responding to an active attack
+
+Act fast. Every minute of an attack adds fees, and approved test charges turn into disputes later.
+
+<Steps>
+  <Step title="Contain it">
+    Turn on a visible challenge for all traffic, tighten velocity limits, block the IP ranges and devices involved, and turn off guest checkout or the targeted page if needed. If you can't stop the traffic quickly, pause card payments for the affected merchant.
+  </Step>
+  <Step title="Contact Jupico">
+    Send the details listed in [Contacting Jupico](#contacting-jupico).
+  </Step>
+  <Step title="Check your credentials">
+    If attempts came through the API rather than the checkout page, rotate the affected API keys and review your IP allowlist.
+  </Step>
+  <Step title="Clean up approved test charges">
+    Void authorizations that haven't been captured, and refund test charges that have settled. This reduces fraud reports and disputes from the real cardholders.
+  </Step>
+  <Step title="Remove attack data">
+    Delete saved cards and customer records created during the attack.
+  </Step>
+  <Step title="Review and adjust">
+    Once traffic is back to normal, find out how the attacker got through, and add or tune the control that would have stopped them. Keep the stricter settings in place for a few days, because attackers often come back.
+  </Step>
+</Steps>
+
+## Contacting Jupico
+
+Jupico payments support is available 9 a.m. to 5 p.m. Central time, Monday through Friday, at [support@jupico.com](mailto:support@jupico.com) or (469) 445-4970. For an attack in progress outside those hours, email [support@jupico.com](mailto:support@jupico.com).
+
+Include:
+
+- The merchant name and ID
+- When the attack started
+- The page or API endpoint being targeted
+- The approximate number of attempts
+- Sample transaction IDs
