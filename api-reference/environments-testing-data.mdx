@@ -143,14 +143,14 @@ Use these values when testing card tokenization or raw-card sandbox flows.
 
 ## Simulate a dispute in sandbox
 
-Use Backoffice as an administrator or service provider. A service provider can only simulate disputes for its own merchants. Merchant users and public API credentials cannot start a simulation.
+Sign in to Backoffice as a service provider. You can simulate disputes only for your own merchants. The public API doesn't support dispute simulation.
 
 1. Confirm that the sandbox merchant has a chargeback fee configured. For webhook testing, [subscribe the product](/api-reference/webhooks#subscribing-to-events) to `onDisputeInitiated` and configure its webhook URL.
 2. In **Transactions**, find a successful card-not-present sale or capture with no existing dispute. Choose **Simulate dispute**.
 3. Enter all or part of the transaction amount. Submit once and wait for the next processing run.
 4. Check the transaction, dispute, chargeback fee, and payout deduction. If you subscribed to the event, compare the [dispute payload](/api-reference/webhooks#dispute-payloads) with your records.
 
-This action is unavailable in production.
+**Simulate dispute** is available only in sandbox. To receive notifications when a dispute opens in production, configure your product's webhook URL and ask your Jupico account team to [subscribe your product](/api-reference/webhooks#subscribing-to-events) to `onDisputeInitiated`.
 
 ## Recommended sandbox validation flow
 
