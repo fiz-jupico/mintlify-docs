@@ -571,9 +571,9 @@ Jupico emits webhooks across onboarding, disputes, payouts, subscriptions, insta
 
 ## Card-present tip adjustments
 
-For ValorPay terminals, configure a [webhook URL](/api-reference/webhooks#subscribing-to-events) and enable **Card Present Tip Adjusted** under **Transactions** for your product. This event is off by default and separate from **Card Present Created**.
+For ValorPay terminals, configure your [webhook URL](/api-reference/webhooks#subscribing-to-events) and ask your Jupico account team to enable **Card Present Tip Adjusted** under **Transactions** for your product. This event is off by default and separate from **Card Present Created**.
 
-When you receive `onCardPresentTransactionTipAdjusted`, update the existing transaction. The payload follows `onCardPresentTransactionCreated` and adds `data.transaction.previousAmount`. This excerpt shows a payment of 435.29 after a tip of 40.00.
+When you receive `onCardPresentTransactionTipAdjusted`, update the existing transaction. Read the new total from `data.transaction.amount` and the total before the tip from `data.transaction.previousAmount`. Don't add the tip to the new total again. This excerpt shows a payment of 435.29 after a tip of 40.00.
 
 ```json Amount fields only
 {

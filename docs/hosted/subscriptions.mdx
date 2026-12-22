@@ -23,6 +23,8 @@ Once those three pieces exist, Jupico runs the recurring billing lifecycle accor
 
 ## Subscriptions vs Installments
 
+Choose based on what the customer owes. Six monthly gym membership fees are a subscription, while six payments toward one bicycle purchase are installments.
+
 <CardGroup cols={2}>
   <Card title="Use Subscriptions" icon="arrows-rotate">
     Choose Subscriptions when the customer is paying for a recurring service or membership. A plan can have a fixed number of billing cycles.
@@ -157,7 +159,7 @@ Handle `onSubscriptionExecutionFailed` explicitly: it is how you find out a cust
 
 ## Update or cancel an existing subscription
 
-In Backoffice, choose **Update** or **Cancel** from the plan's subscriber list or the customer's record. Each link works once, expires after 24 hours, and applies only to the selected subscriber and action. These links work even if the plan has no hosted signup page. The 24-hour rule applies to these actions only.
+In Backoffice, choose **Update** or **Cancel** from the plan's subscriber list or the customer's record. Each update or cancellation link works once, expires after 24 hours, and applies only to the selected subscriber and action. You can use these links even if the plan has no hosted signup page.
 
 ## Custom billing rules
 

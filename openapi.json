@@ -6820,39 +6820,33 @@
           "Tokenization"
         ],
         "summary": "Convert a one-time token",
-        "description": "Converts a one-time token (OTT) produced by the web component into a permanent Jupico token that you can store and reuse for future charges, subscriptions, and installments.",
+        "description": "Convert an unused one-time card token in `paymentToken.data` to a stored card token for future charges, subscriptions, or installments. Obtain the customer's consent before storing the token.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {
-                  "paymentToken": {
-                    "type": "object",
-                    "description": "Paste the paymentToken from step 2.",
-                    "properties": {
-                      "data": {
-                        "type": "string",
-                        "example": "eyJ0eXBlIjoiY3JlZGl0Y2FyZCIsInJlQ2FwdGNoYVRva2VuIjoiMGNBRmNXZUE3V1haR2NaTVZHclBPc0xESjJxX2lHTlJuVlE2TndLa3U4bHlidHlycWVrN0hEcUVRNTNjYm85RTFiRW9uOGxIUkd2Rkk2eUZTUGFzcVA5bU9VRFFZRmVKM2pxbGVRdElpWmdaVzBrX0JfeXN1RFBpMFREam5BVjlwVFVTcmdLdGNKYWRSUDdZSnh0YkY3N2lMcmFHamJrZ0V2d2lQWDV6ZUpJVjl6dUJLcVo5VzlqOWFFOE9lTW5Tb0xzOWtGa3lsbVRPc0NvLVZVbWxKeGVJSkdZQ0VadUprSTZVOUtrckZkcUFZUUQ0U3F5b3J2eDhWMFAzS3RPaXo4ckFNaGsxTEpaNlJVMS1Kd08ySHpKM29DbVpiSDRIQVNoV25IZUdZb09OenRPRFdlUUdZeE1FRWE5aXhsZUVrbFhPVWRfQ1AxOTVSZ3gwWFpMOWlPYTBUc0NLbFMxQkEzNTVXcmtVYWd6eGVwYldWM2xxeU5xZ0lnU2JfSjZEWV9XWFhXa0NUSEdDZ28yaG5najJ4S3pYbVNrZ1VFWkdTWGFXWkplejJINFdzWmNVYjRkbEo1d3I2UEtPNEtDNlVwdWlhRDRRRGdTUnBxWXVVYlM4ZVp4aHR4MUJEUVhPNGRKUkhxaEQ0a3NvaXdjdjI3akRISzVhTFZvaC1DRlhtMnBLYXhmQ0laMzlSbjJsRHV3cTlCckNPQlNLTUdTU1FJWkRRMkNHRFhFWFJabUpOM1dTRFVzR0FaYlpwUm8ySjRkd0tzWGhleGNSOVI0YjJvcTlZekZycDJxYWgxUHhqcXIxSDVHYnRnTGhTRXZKdUNFMEdjaXpfX3Y1dEVuMzVKdnJKQXN3bTc0TTdmSkFTanRZaVlOWmQ2NGJLcnY4TnA1clpTelBSVjRzcDI4LXZLSHhLRjNaMEp0RzZWc2lBalF0TkpxVHlTOVVUOUNrTHVvUjBZUmxFZXJzV090MlU4ZUpxZUJtTndKZHFtWERwQUF0emRrTDd4Vk1CRWFLUXlFLXFQX0ZUZ3hibDBpdmdLXzBsRVQ0c1g4MDJfRTFIR0UtcVdaU3JFVUg2b2xGbF9WV2tiVFBFN0gxaWd1Qzk5WTJqZEdPU0E2VXJSRUIxcnliVThxcElJR2ZxM1FIcy1jU244Z0lybUhzbFFCSS1EVVF2djVhRGFoSTctMFhCaXllWDNEQWF5SC1rRDVMaTlQbXRSczBrMkFYQlBnRHJ5SWRRWUNTbzI5aFF3WUpSUklTd2o0TGt6dUF2QjVPTWlBNlc3ajB1OENPX0dWc1ZVV1dFR0pJYlk4V25TWWo2U2FaamRiQW9FWkpuajJqenJISEN5VDh2N3dhazh6d2xQZVFZVG83TzNXamxYdUlRR1Z1bFZjNkhXNkxuOVBwMFpxTHE5TGVVbzJ3UmFNTVA2Z04wNTA3YWVlY0k0QzV6bGhWZDZKZDBjWkpxUGNUWmQxUDBQclFCM1RyQ05mT3lrVGt6QzJlb05HYTdVZHVpdkhUODlOeHhkdU5yN3NzazBMejIyUnJFYWpsZWtkRVdlWkV5X0FwczBMNnZON1ZuRENPUTRxZHdQbTg3TjhxRzBoa0tMemVzMHEtVlBEVXpRd1hEdl9VSTRHMGdmMVc2NnZZZlp5aWIwSmdJeklIYmV5OTIwcDVHa1l3ci0yVG9GNFdXOHAydlh1V0QxT2MyYVJBMlY4M1dBRXJ5ZHVlaGNVUURsSlhOQjZXUjhBOFM0ZlJ6Y3NRUFpLSG5xd2Y1dVV0dFFPUUJJMWZfNndzaDYteEt1bkdqUU5QVEJzUHpHRE9BRlpjd3Y1NzlCUHlBZUo2VUlCTVhobDNnYkRZdjlMVlFicnZoTFdzelZlbWVwSkVxa2d2cHhLWGFWa1MwOHZHWjNncXB0X3V6N2ZfTU44emdrbkJsc0xzRkZ2X05oRkZGb29DcV9rY01hNl9yck1PQWhVR1ZRczlfWFNnWGhVeGdrN3R6QlczRjRqQmxLNldyRU1nLXp2RHVjNVRSTV9FSGtlWVVwTUZfZWF6ZWpJQ1M5MDc5STgtSk9qQTRsaHhXT0JfZF90SlBMcGlFaXh3UkJGc3BBWmlhUmFKR2tOUHJSZl9UZktGOUNyc1p2dHVleW5GUHZCcEtRUVo1eDFLbjd2LXRGbGRZSHFLc2lyUEFEQTNjQnBnXzF5RWlCREE0Z1I2R1J0QWhqM1pHTEhzU1ktOFZXX0NZVXFTa1gxQmJ3MlQyRlg0UDJNSDZfcEVuVngzNU5oQ0pBbUh4OGdmRUVIbUxrbXRPWTNCVHpqb3p1TTdRSF9tZFZQUTRvbld1eFZtWTRsUUtHZ3FyTFQtT05xeldWWm9lQ1pjVlRwSkZSanEtMjZzTDRiSUN2Z3oya05NSzBYbFVrMWg1cGZFSFRlMWd5UUxLZmx0bzdoeFdQWWhDck5nQnlYUHJETldLWDkyYVFyNFkzMU5ZUkdFMkg0ckNfZFdXbXZfT3EzMHAyVzdDWmJLZ2dYMXk3SkgxeXF2UGFmbl9BbXpNeUFyejZ1ZUZfX1MyM2tjRHloRGdSVEMwMk1paEpJbnBQZXgwMThka1JtZGZuQS0zMXVJLTlNeC1aQkVVSS1mTWhFTi0wNTZ5OFhNSkJqY0d3Yi1zN0k0ZVMteG9DTmhVbm5oLVJFVmp4T0JXUmM1bmgtOU10MnJjVlY0dHRwWl94TTl6Qk9XWGRiVXYtN0ZsYzRnUUNBYmhHc2JGTlg2ZFMyc2R4RDdQZW5rQ25hM25INDVuTEdFZ25TYmJSOWdaT3VyczgxRFZnUV9nbkdwZGxsQUp4dW51djFMM3FtRUlWeEx3XzMxTmRaUUsyLXV2YzNXV05PTnRLeTR1MUY5TDFjUzVLRUtlaVZpbjBNS0Q5cVB5cjJMSTE1eU94dUZuVHY1YXJrM3FSczJFaUx4T0NVRHVEREluaUZxNHZTQ2dJWXFRNTZRUENHRGNMVW1FZmFBQnpHeG1rLTNQUjJubHpreENIeEVvQWlqSG82Q011aTZSOENxQWhjdEhSQUJDTk9wZEM1eVRmTGFjbjVTM2FSZml2WVVNbTRaWmk1MWc5dmZfa19ILUF1YzRSVnZUREh6eTRyX2dTcnBCYy1UMEF2cndkRTYzc2xKMGZfZ0g1ZFM4Mm1kT3I0NkM0IiwidG9rZW4iOnsicHJvdmlkZXIiOiJ2Z3MiLCJ0b2tlbiI6ImUyODc4ODEwLTMxMjItNDgzMy1hNTI2LTFkOTg1MjhkMDhkYiIsInRva2VuU2Vzc2lvbklkIjoiOTAwYmE5ZGEtMWJiYi00YTMzLWE3NDQtMjdiMWQ0Zjc5NDA5IiwiY3Z2IjoiMTIzIiwicHVibGljS2V5IjoiMGVjNzdmYmItNTVlNC00ZTljLTg1ZDUtNDRjMjE5MTNmYzYxIn19",
-                        "description": "The one-time token string returned by the web component."
-                      }
-                    },
-                    "required": [
-                      "data"
-                    ]
-                  }
-                },
                 "required": [
                   "paymentToken"
-                ]
+                ],
+                "properties": {
+                  "paymentToken": {
+                    "$ref": "#/components/schemas/OneTimeToken"
+                  }
+                }
+              },
+              "example": {
+                "paymentToken": {
+                  "data": "<one-time token>"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Convert to permanent successfully."
+            "$ref": "#/components/responses/convertToPermanent"
           },
           "400": {
             "description": "Bad Request. Invalid input."
@@ -6872,7 +6866,7 @@
           "Tokenization"
         ],
         "summary": "Tokenize raw card data",
-        "description": "Exchange card details for a permanent Jupico token. Use a [Raw tokenization key](/api-reference/authentication#manage-api-keys-in-backoffice) on this host. Card tokenization must be enabled for your product and submerchant. Use separate Standard credentials for subsequent payments.",
+        "description": "Exchange card details for a one-time or stored card token, depending on your configuration. Use a [Raw tokenization key](/api-reference/authentication#manage-api-keys-in-backoffice) on this host. Card tokenization must be enabled for your product and submerchant. Use separate Standard credentials for subsequent payments.",
         "operationId": "ccRawTokenize",
         "servers": [
           {
@@ -12820,70 +12814,7 @@
             "description": "The amount to charge."
           },
           "paymentToken": {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "Type of token supplied."
-              },
-              "token": {
-                "type": "object",
-                "description": "For saved cards, send the token object from tokenization. For decrypted wallets, use raw-applepay or raw-googlepay with paymentData. Omit token and tokenSessionId inside this object for both raw wallet providers.",
-                "properties": {
-                  "provider": {
-                    "type": "string",
-                    "description": "Token provider. For a stored Jupico card use jupico. Decrypted wallets require processor support."
-                  },
-                  "token": {
-                    "type": "string",
-                    "description": "Token value for a saved card. Omit for decrypted wallets."
-                  },
-                  "tokenSessionId": {
-                    "type": "string",
-                    "description": "Session ID for providers that require one. Omit for decrypted wallets."
-                  },
-                  "paymentData": {
-                    "type": "object",
-                    "properties": {
-                      "authMethod": {
-                        "type": "string",
-                        "description": "Use CRYPTOGRAM3DS for a decrypted wallet payment."
-                      },
-                      "dpan": {
-                        "type": "string",
-                        "description": "Device account number for a decrypted wallet, 13 to 19 digits."
-                      },
-                      "expirationMonth": {
-                        "type": "string",
-                        "description": "Two-digit expiration month (MM)."
-                      },
-                      "expirationYear": {
-                        "type": "string",
-                        "description": "Two-digit expiration year (YY)."
-                      },
-                      "cryptogram": {
-                        "type": "string",
-                        "description": "For decrypted wallets, the Base64 cryptogram from this payment, 28 to 200 characters."
-                      },
-                      "eciIndicator": {
-                        "type": "string",
-                        "description": "Optional ECI for a decrypted wallet, one or two digits."
-                      },
-                      "cardHolderName": {
-                        "type": "string",
-                        "description": "Optional cardholder name for a decrypted wallet, up to 100 characters."
-                      }
-                    },
-                    "description": "For raw-applepay and raw-googlepay, supply authMethod, dpan, expirationMonth, expirationYear, and cryptogram. See [wallet setup](/docs/payments/wallets#send-a-decrypted-wallet-payment)."
-                  }
-                }
-              },
-              "data": {
-                "type": "string",
-                "description": "One-time token from the web component. Use this field for a browser token instead of sending type and token."
-              }
-            },
-            "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+            "$ref": "#/components/schemas/CardPaymentToken"
           },
           "cardHolderInitiated": {
             "type": "boolean",
@@ -13036,70 +12967,7 @@
             "description": "The amount to authorize."
           },
           "paymentToken": {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "Type of token supplied."
-              },
-              "token": {
-                "type": "object",
-                "description": "For saved cards, send the token object from tokenization. For decrypted wallets, use raw-applepay or raw-googlepay with paymentData. Omit token and tokenSessionId inside this object for both raw wallet providers.",
-                "properties": {
-                  "provider": {
-                    "type": "string",
-                    "description": "Token provider. For a stored Jupico card use jupico. Decrypted wallets require processor support."
-                  },
-                  "token": {
-                    "type": "string",
-                    "description": "Token value for a saved card. Omit for decrypted wallets."
-                  },
-                  "tokenSessionId": {
-                    "type": "string",
-                    "description": "Session ID for providers that require one. Omit for decrypted wallets."
-                  },
-                  "paymentData": {
-                    "type": "object",
-                    "properties": {
-                      "authMethod": {
-                        "type": "string",
-                        "description": "Use CRYPTOGRAM3DS for a decrypted wallet payment."
-                      },
-                      "dpan": {
-                        "type": "string",
-                        "description": "Device account number for a decrypted wallet, 13 to 19 digits."
-                      },
-                      "expirationMonth": {
-                        "type": "string",
-                        "description": "Two-digit expiration month (MM)."
-                      },
-                      "expirationYear": {
-                        "type": "string",
-                        "description": "Two-digit expiration year (YY)."
-                      },
-                      "cryptogram": {
-                        "type": "string",
-                        "description": "For decrypted wallets, the Base64 cryptogram from this payment, 28 to 200 characters."
-                      },
-                      "eciIndicator": {
-                        "type": "string",
-                        "description": "Optional ECI for a decrypted wallet, one or two digits."
-                      },
-                      "cardHolderName": {
-                        "type": "string",
-                        "description": "Optional cardholder name for a decrypted wallet, up to 100 characters."
-                      }
-                    },
-                    "description": "For raw-applepay and raw-googlepay, supply authMethod, dpan, expirationMonth, expirationYear, and cryptogram. See [wallet setup](/docs/payments/wallets#send-a-decrypted-wallet-payment)."
-                  }
-                }
-              },
-              "data": {
-                "type": "string",
-                "description": "One-time token from the web component. Use this field for a browser token instead of sending type and token."
-              }
-            },
-            "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+            "$ref": "#/components/schemas/CardPaymentToken"
           },
           "cardHolderInitiated": {
             "type": "boolean",
@@ -13229,22 +13097,7 @@
             "description": "Unique identifier of the submerchant."
           },
           "paymentToken": {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "Type of token supplied."
-              },
-              "token": {
-                "type": "object",
-                "description": "Token payload returned by tokenization."
-              },
-              "data": {
-                "type": "string",
-                "description": "One-time token from the web component. Use this field for a browser token instead of sending type and token."
-              }
-            },
-            "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+            "$ref": "#/components/schemas/CardPaymentToken"
           },
           "billing": {
             "type": "object",
@@ -13416,18 +13269,7 @@
             "description": "The amount of the original transaction."
           },
           "paymentToken": {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "Type of token supplied."
-              },
-              "token": {
-                "type": "object",
-                "description": "Token payload returned by tokenization."
-              }
-            },
-            "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+            "$ref": "#/components/schemas/CardPaymentToken"
           },
           "description": {
             "type": "string",
@@ -13497,22 +13339,26 @@
             "description": "The amount to debit."
           },
           "paymentToken": {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "Type of token supplied."
+            "description": "Use the one-time token from the [bank account form](/docs/payments/ach-echeck) or a stored token from [bank account tokenization](/docs/payments/bank-account/tokenization).",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StoredBankToken"
               },
-              "token": {
+              {
+                "title": "Bank account form token",
                 "type": "object",
-                "description": "Token payload returned by tokenization."
-              },
-              "data": {
-                "type": "string",
-                "description": "One-time token from the web component. Use this field for a browser token instead of sending type and token."
+                "required": [
+                  "data"
+                ],
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "description": "Send the oneTimeToken from the bank account form unchanged.",
+                    "example": "<bank-form-token>"
+                  }
+                }
               }
-            },
-            "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+            ]
           },
           "description": {
             "type": "string",
@@ -13698,18 +13544,7 @@
             "description": "The amount to credit."
           },
           "paymentToken": {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "Type of token supplied."
-              },
-              "token": {
-                "type": "object",
-                "description": "Token payload returned by tokenization."
-              }
-            },
-            "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+            "$ref": "#/components/schemas/StoredBankToken"
           },
           "description": {
             "type": "string",
@@ -13891,18 +13726,7 @@
             "description": "The amount of the original transaction."
           },
           "paymentToken": {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "Type of token supplied."
-              },
-              "token": {
-                "type": "object",
-                "description": "Token payload returned by tokenization."
-              }
-            },
-            "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+            "$ref": "#/components/schemas/StoredBankToken"
           },
           "description": {
             "type": "string",
@@ -14650,6 +14474,231 @@
             "description": "Reporting"
           }
         ]
+      },
+      "OneTimeToken": {
+        "title": "One-time token",
+        "type": "object",
+        "description": "A one-time card token from the card form or raw card tokenization. Use it for one payment or convert it before use.",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "string",
+            "description": "The one-time token. Send it as received, without changing or decoding it.",
+            "example": "<one-time token>"
+          }
+        }
+      },
+      "StoredCardToken": {
+        "title": "Stored card token",
+        "type": "object",
+        "description": "A stored card token that you saved from an earlier response.",
+        "required": [
+          "type",
+          "token"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "creditcard"
+            ],
+            "description": "Payment method type. Always `creditcard`."
+          },
+          "token": {
+            "type": "object",
+            "required": [
+              "provider",
+              "token"
+            ],
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "jupico"
+                ],
+                "description": "Token provider. Always `jupico`."
+              },
+              "token": {
+                "type": "string",
+                "description": "Stored card token.",
+                "example": "5dd19881-b437-42b0-9c9b-7773ebb598eb"
+              }
+            }
+          }
+        }
+      },
+      "StoredBankToken": {
+        "title": "Stored bank token",
+        "type": "object",
+        "description": "A stored bank account token from bank account tokenization.",
+        "required": [
+          "type",
+          "token"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "echeck"
+            ],
+            "description": "Payment method type. Always `echeck`."
+          },
+          "token": {
+            "type": "object",
+            "required": [
+              "provider",
+              "token"
+            ],
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "jupico"
+                ],
+                "description": "Token provider. Always `jupico`."
+              },
+              "token": {
+                "type": "string",
+                "description": "Stored bank account token.",
+                "example": "8b728fb4-976c-43c1-8402-04c23ac18861"
+              }
+            }
+          }
+        }
+      },
+      "CardPaymentToken": {
+        "title": "Card payment token",
+        "description": "Send a one-time card token or a stored card token.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OneTimeToken"
+          },
+          {
+            "$ref": "#/components/schemas/StoredCardToken"
+          }
+        ]
+      },
+      "CardTokenDetails": {
+        "title": "Card token details",
+        "type": "object",
+        "description": "The stored card token and the card's non-sensitive details.",
+        "required": [
+          "provider",
+          "token"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "jupico"
+            ],
+            "description": "Token provider. Always `jupico`."
+          },
+          "token": {
+            "type": "string",
+            "description": "Reusable card token. Save it only with the customer's consent.",
+            "example": "5dd19881-b437-42b0-9c9b-7773ebb598eb"
+          },
+          "cardHolderName": {
+            "type": "string",
+            "description": "Name of the cardholder."
+          },
+          "cardLogo": {
+            "type": "string",
+            "description": "Card brand, such as `Visa`."
+          },
+          "last4Digits": {
+            "type": "string",
+            "description": "Last 4 digits of the card number."
+          },
+          "expirationMonth": {
+            "type": "string",
+            "description": "Two-digit expiration month (01-12)."
+          },
+          "expirationYear": {
+            "type": "string",
+            "description": "Two-digit expiration year."
+          }
+        }
+      },
+      "BankTokenDetails": {
+        "title": "Bank token details",
+        "type": "object",
+        "description": "The stored bank account token and the account's non-sensitive details.",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "jupico"
+            ],
+            "description": "Token provider. Always `jupico`."
+          },
+          "token": {
+            "type": "string",
+            "description": "Reusable bank account token. Save it only with the customer's consent.",
+            "example": "8b728fb4-976c-43c1-8402-04c23ac18861"
+          },
+          "accountType": {
+            "type": "string",
+            "enum": [
+              "checking",
+              "savings"
+            ],
+            "description": "Bank account type."
+          },
+          "accountHolderName": {
+            "type": "string",
+            "description": "Name on the bank account."
+          },
+          "accountLast4Digits": {
+            "type": "string",
+            "description": "Last 4 digits of the bank account number."
+          },
+          "routingLast4Digits": {
+            "type": "string",
+            "description": "Last 4 digits of the routing number."
+          }
+        }
+      },
+      "StoredCardTokenDetails": {
+        "title": "Stored card token",
+        "type": "object",
+        "description": "The stored card token, with the card's non-sensitive details.",
+        "required": [
+          "type",
+          "token"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "creditcard"
+            ],
+            "description": "Payment method type. Always `creditcard`."
+          },
+          "token": {
+            "$ref": "#/components/schemas/CardTokenDetails"
+          }
+        }
+      },
+      "StoredBankTokenDetails": {
+        "title": "Stored bank token",
+        "type": "object",
+        "description": "The stored bank account token, with the account's non-sensitive details.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "echeck"
+            ],
+            "description": "Payment method type. Always `echeck`."
+          },
+          "token": {
+            "$ref": "#/components/schemas/BankTokenDetails"
+          }
+        }
       }
     },
     "requestBodies": {
@@ -14686,7 +14735,7 @@
         }
       },
       "ccSale": {
-        "description": "API support various types of use. Required fields are defined by the most basic call. For other uses be sure to send the required information defined in the schema and examples.",
+        "description": "Send a one-time token in `paymentToken.data` or a stored card token in `paymentToken.token` with `paymentToken.type` set to `creditcard`. For [decrypted wallet payments](/docs/payments/wallets#send-a-decrypted-wallet-payment), contact Jupico to confirm processor support and setup.",
         "required": true,
         "content": {
           "application/json": {
@@ -14697,6 +14746,9 @@
               "saleMostBasicCall": {
                 "$ref": "#/components/examples/ccSaleMostBasicCall"
               },
+              "ccSaleOneTimeToken": {
+                "$ref": "#/components/examples/ccSaleOneTimeToken"
+              },
               "ccSaleCommercialLevel2": {
                 "$ref": "#/components/examples/ccSaleCommercialLevel2"
               },
@@ -14705,35 +14757,13 @@
               },
               "ccSaleFullExample": {
                 "$ref": "#/components/examples/ccSaleFullExample"
-              },
-              "decryptedWallet": {
-                "summary": "Decrypted Apple Pay template",
-                "description": "Confirm support for this processor. Replace every placeholder with the corresponding value from this wallet payment.",
-                "value": {
-                  "subMerchantId": "jpt-sim-md-1",
-                  "amount": 40,
-                  "cardHolderInitiated": true,
-                  "paymentToken": {
-                    "type": "creditcard",
-                    "token": {
-                      "provider": "raw-applepay",
-                      "paymentData": {
-                        "authMethod": "CRYPTOGRAM3DS",
-                        "dpan": "<wallet-dpan>",
-                        "expirationMonth": "<MM>",
-                        "expirationYear": "<YY>",
-                        "cryptogram": "<wallet-cryptogram>"
-                      }
-                    }
-                  }
-                }
               }
             }
           }
         }
       },
       "ccAuth": {
-        "description": "API support various types of use. Required fields are defined by the most basic call. For other uses be sure to send the required information defined in the schema and examples.",
+        "description": "Send a one-time token in `paymentToken.data` or a stored card token in `paymentToken.token` with `paymentToken.type` set to `creditcard`. For [decrypted wallet payments](/docs/payments/wallets#send-a-decrypted-wallet-payment), contact Jupico to confirm processor support and setup.",
         "required": true,
         "content": {
           "application/json": {
@@ -14746,28 +14776,6 @@
               },
               "AuthorizationFullExample": {
                 "$ref": "#/components/examples/ccAuthFullExample"
-              },
-              "decryptedWallet": {
-                "summary": "Decrypted Google Pay template",
-                "description": "Confirm support for this processor. Replace every placeholder with the corresponding value from this wallet payment.",
-                "value": {
-                  "subMerchantId": "jpt-sim-md-1",
-                  "amount": 40,
-                  "cardHolderInitiated": true,
-                  "paymentToken": {
-                    "type": "creditcard",
-                    "token": {
-                      "provider": "raw-googlepay",
-                      "paymentData": {
-                        "authMethod": "CRYPTOGRAM3DS",
-                        "dpan": "<wallet-dpan>",
-                        "expirationMonth": "<MM>",
-                        "expirationYear": "<YY>",
-                        "cryptogram": "<wallet-cryptogram>"
-                      }
-                    }
-                  }
-                }
               }
             }
           }
@@ -14859,7 +14867,7 @@
         }
       },
       "eCheckSale": {
-        "description": "API support various types of use. Required fields are defined by the most basic call. For other uses be sure to send the required information defined in the schema and examples.",
+        "description": "Choose the token format that matches how you collected the bank details.",
         "required": true,
         "content": {
           "application/json": {
@@ -14869,6 +14877,16 @@
             "examples": {
               "eCheckSale": {
                 "$ref": "#/components/examples/eCheckSale"
+              },
+              "bankForm": {
+                "summary": "Bank account form",
+                "value": {
+                  "subMerchantId": "jpt-sim-md-1",
+                  "amount": 40,
+                  "paymentToken": {
+                    "data": "<bank-form-token>"
+                  }
+                }
               }
             }
           }
@@ -14955,7 +14973,7 @@
         }
       },
       "ccRawTokenize": {
-        "description": "Tokenize raw credit card data. Submit card details to receive a secure token for future transactions.",
+        "description": "Use a Raw tokenization key. Your configuration determines whether the response contains a one-time or stored card token.",
         "required": true,
         "content": {
           "application/json": {
@@ -19469,56 +19487,7 @@
                       "description": "Verification results returned by the issuer."
                     },
                     "paymentToken": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "description": "Type of token supplied."
-                        },
-                        "token": {
-                          "type": "object",
-                          "properties": {
-                            "provider": {
-                              "type": "string",
-                              "description": "Payment provider that issued the token (for example, `jupico`)."
-                            },
-                            "token": {
-                              "type": "string",
-                              "description": "The token value."
-                            },
-                            "cardHolderName": {
-                              "type": "string",
-                              "description": "Name of the cardholder."
-                            },
-                            "expirationMonth": {
-                              "type": "string",
-                              "description": "Two-digit expiration month (01-12)."
-                            },
-                            "expirationYear": {
-                              "type": "string",
-                              "description": "Two-digit expiration year."
-                            },
-                            "logo": {
-                              "type": "string",
-                              "description": "Card brand logo identifier."
-                            },
-                            "cardLogo": {
-                              "type": "string",
-                              "description": "Card brand logo identifier."
-                            },
-                            "last4Digits": {
-                              "type": "string",
-                              "description": "Last 4 digits of the card number."
-                            },
-                            "truncatedCardNumber": {
-                              "type": "string",
-                              "description": "Masked card number."
-                            }
-                          },
-                          "description": "Token payload returned by tokenization."
-                        }
-                      },
-                      "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+                      "$ref": "#/components/schemas/StoredCardTokenDetails"
                     }
                   },
                   "description": "The response payload."
@@ -20023,56 +19992,7 @@
                       "description": "Verification results returned by the issuer."
                     },
                     "paymentToken": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "description": "Type of token supplied."
-                        },
-                        "token": {
-                          "type": "object",
-                          "properties": {
-                            "provider": {
-                              "type": "string",
-                              "description": "Payment provider that issued the token (for example, `jupico`)."
-                            },
-                            "token": {
-                              "type": "string",
-                              "description": "The token value."
-                            },
-                            "cardHolderName": {
-                              "type": "string",
-                              "description": "Name of the cardholder."
-                            },
-                            "expirationMonth": {
-                              "type": "string",
-                              "description": "Two-digit expiration month (01-12)."
-                            },
-                            "expirationYear": {
-                              "type": "string",
-                              "description": "Two-digit expiration year."
-                            },
-                            "logo": {
-                              "type": "string",
-                              "description": "Card brand logo identifier."
-                            },
-                            "cardLogo": {
-                              "type": "string",
-                              "description": "Card brand logo identifier."
-                            },
-                            "last4Digits": {
-                              "type": "string",
-                              "description": "Last 4 digits of the card number."
-                            },
-                            "truncatedCardNumber": {
-                              "type": "string",
-                              "description": "Masked card number."
-                            }
-                          },
-                          "description": "Token payload returned by tokenization."
-                        }
-                      },
-                      "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+                      "$ref": "#/components/schemas/StoredCardTokenDetails"
                     }
                   },
                   "description": "The response payload."
@@ -20223,56 +20143,7 @@
                       "description": "Details of the payment method used."
                     },
                     "paymentToken": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "description": "Type of token supplied."
-                        },
-                        "token": {
-                          "type": "object",
-                          "properties": {
-                            "provider": {
-                              "type": "string",
-                              "description": "Payment provider that issued the token (for example, `jupico`)."
-                            },
-                            "token": {
-                              "type": "string",
-                              "description": "The token value."
-                            },
-                            "cardHolderName": {
-                              "type": "string",
-                              "description": "Name of the cardholder."
-                            },
-                            "expirationMonth": {
-                              "type": "string",
-                              "description": "Two-digit expiration month (01-12)."
-                            },
-                            "expirationYear": {
-                              "type": "string",
-                              "description": "Two-digit expiration year."
-                            },
-                            "logo": {
-                              "type": "string",
-                              "description": "Card brand logo identifier."
-                            },
-                            "cardLogo": {
-                              "type": "string",
-                              "description": "Card brand logo identifier."
-                            },
-                            "last4Digits": {
-                              "type": "string",
-                              "description": "Last 4 digits of the card number."
-                            },
-                            "truncatedCardNumber": {
-                              "type": "string",
-                              "description": "Masked card number."
-                            }
-                          },
-                          "description": "Token payload returned by tokenization."
-                        }
-                      },
-                      "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+                      "$ref": "#/components/schemas/StoredCardTokenDetails"
                     },
                     "validations": {
                       "type": "object",
@@ -21149,44 +21020,7 @@
                       "description": "Shipping contact and address details for the order."
                     },
                     "paymentToken": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "description": "Type of token supplied."
-                        },
-                        "token": {
-                          "type": "object",
-                          "properties": {
-                            "provider": {
-                              "type": "string",
-                              "description": "Payment provider that issued the token (for example, `jupico`)."
-                            },
-                            "token": {
-                              "type": "string",
-                              "description": "The token value."
-                            },
-                            "accountType": {
-                              "type": "string",
-                              "description": "Bank account type, such as `checking`."
-                            },
-                            "routingLast4Digits": {
-                              "type": "string",
-                              "description": "Last 4 digits of the routing number."
-                            },
-                            "accountLast4Digits": {
-                              "type": "string",
-                              "description": "Last 4 digits of the bank account number."
-                            },
-                            "accountHolderName": {
-                              "type": "string",
-                              "description": "Name on the bank account."
-                            }
-                          },
-                          "description": "Token payload returned by tokenization."
-                        }
-                      },
-                      "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+                      "$ref": "#/components/schemas/StoredBankTokenDetails"
                     }
                   },
                   "description": "The response payload."
@@ -21331,49 +21165,15 @@
                   "type": "object",
                   "properties": {
                     "paymentToken": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "example": "creditcard",
-                          "description": "Type of token supplied."
+                      "description": "A one-time token or a stored card token, depending on how raw tokenization is set up for you.",
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/OneTimeToken"
                         },
-                        "token": {
-                          "type": "object",
-                          "properties": {
-                            "provider": {
-                              "type": "string",
-                              "description": "Payment provider that issued the token (for example, `jupico`)."
-                            },
-                            "token": {
-                              "type": "string",
-                              "description": "The token value."
-                            },
-                            "cardType": {
-                              "type": "string",
-                              "description": "Card brand (e.g., visa, mastercard)"
-                            },
-                            "last4Digits": {
-                              "type": "string",
-                              "description": "Last 4 digits of the card number"
-                            },
-                            "expirationMonth": {
-                              "type": "string",
-                              "description": "Two-digit expiration month (01-12)."
-                            },
-                            "expirationYear": {
-                              "type": "string",
-                              "description": "Two-digit expiration year."
-                            },
-                            "cardHolderName": {
-                              "type": "string",
-                              "description": "Name of the cardholder."
-                            }
-                          },
-                          "description": "Token payload returned by tokenization."
+                        {
+                          "$ref": "#/components/schemas/StoredCardTokenDetails"
                         }
-                      },
-                      "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+                      ]
                     }
                   },
                   "description": "The response payload."
@@ -21381,6 +21181,43 @@
                 "message": {
                   "type": "string",
                   "description": "Human-readable result message."
+                }
+              }
+            },
+            "examples": {
+              "storedCardToken": {
+                "summary": "Stored card token",
+                "value": {
+                  "success": true,
+                  "code": "0",
+                  "message": "Tokenization success",
+                  "data": {
+                    "paymentToken": {
+                      "type": "creditcard",
+                      "token": {
+                        "provider": "jupico",
+                        "token": "5dd19881-b437-42b0-9c9b-7773ebb598eb",
+                        "cardHolderName": "John Doe",
+                        "cardLogo": "Visa",
+                        "last4Digits": "4242",
+                        "expirationMonth": "01",
+                        "expirationYear": "30"
+                      }
+                    }
+                  }
+                }
+              },
+              "oneTimeToken": {
+                "summary": "One-time token",
+                "value": {
+                  "success": true,
+                  "code": "0",
+                  "message": "Tokenization success",
+                  "data": {
+                    "paymentToken": {
+                      "data": "<one-time token>"
+                    }
+                  }
                 }
               }
             }
@@ -28348,56 +28185,7 @@
                   "type": "object",
                   "properties": {
                     "paymentToken": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "example": "echeck",
-                          "description": "Payment method type. Always `echeck` for bank accounts."
-                        },
-                        "token": {
-                          "type": "object",
-                          "properties": {
-                            "provider": {
-                              "type": "string",
-                              "example": "jupico",
-                              "description": "Token provider. Always `jupico`."
-                            },
-                            "token": {
-                              "type": "string",
-                              "format": "uuid",
-                              "example": "8b728fb4-976c-43c1-8402-04c23ac18861",
-                              "description": "Permanent bank account token. Send it in `paymentToken.token.token` on eCheck sales."
-                            },
-                            "accountType": {
-                              "type": "string",
-                              "example": "checking",
-                              "description": "Bank account type: `checking` or `savings`."
-                            },
-                            "routingLast4Digits": {
-                              "type": "string",
-                              "example": "7238",
-                              "description": "Last 4 digits of the routing number."
-                            },
-                            "accountLast4Digits": {
-                              "type": "string",
-                              "example": "2311",
-                              "description": "Last 4 digits of the bank account number."
-                            },
-                            "accountHolderName": {
-                              "type": "string",
-                              "example": "John Doe",
-                              "description": "Name on the bank account, as stored when the token was first created."
-                            },
-                            "alias": {
-                              "type": "string",
-                              "description": "Friendly name stored with the token. Present only if the token was created with an `alias` through the deprecated endpoint."
-                            }
-                          },
-                          "description": "The bank account token and its non-sensitive details."
-                        }
-                      },
-                      "description": "Permanent payment token to use in place of the raw bank account details."
+                      "$ref": "#/components/schemas/StoredBankTokenDetails"
                     }
                   },
                   "description": "The response payload."
@@ -28418,6 +28206,58 @@
                     "routingLast4Digits": "7238",
                     "accountLast4Digits": "2311",
                     "accountHolderName": "John Doe"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "convertToPermanent": {
+        "description": "One-time token converted to a stored card token.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "description": "Whether the request was processed successfully."
+                },
+                "code": {
+                  "type": "string",
+                  "description": "Machine-readable result code. See the Error Codes reference."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Human-readable result message."
+                },
+                "data": {
+                  "type": "object",
+                  "description": "The response payload.",
+                  "properties": {
+                    "paymentToken": {
+                      "$ref": "#/components/schemas/StoredCardTokenDetails"
+                    }
+                  }
+                }
+              }
+            },
+            "example": {
+              "success": true,
+              "code": "0",
+              "message": "Success",
+              "data": {
+                "paymentToken": {
+                  "type": "creditcard",
+                  "token": {
+                    "provider": "jupico",
+                    "token": "5dd19881-b437-42b0-9c9b-7773ebb598eb",
+                    "cardHolderName": "John Doe",
+                    "cardLogo": "Visa",
+                    "last4Digits": "4242",
+                    "expirationMonth": "01",
+                    "expirationYear": "30"
                   }
                 }
               }
@@ -28808,7 +28648,7 @@
         "description": "Replace the sample transactionId with the ID of the original unsettled transaction for this submerchant."
       },
       "eCheckSale": {
-        "summary": "Example request",
+        "summary": "Stored bank token",
         "value": {
           "subMerchantId": "jpt-sim-md-1",
           "amount": 11.24,
@@ -29094,13 +28934,7 @@
         "value": {
           "subMerchantId": "jpt-sim-md-1",
           "paymentToken": {
-            "type": "creditcard",
-            "token": {
-              "provider": "vgs",
-              "token": "tok_sandbox_4q9Bq8dXUJvXs3sCbDmhzU",
-              "tokenSessionId": "8b1c6f0e-2a8d-4f6b-9a51-3a2f1d7e9c40",
-              "cvv": "123"
-            }
+            "data": "<one-time token>"
           },
           "billing": {
             "name": "John Doe",
@@ -29114,6 +28948,20 @@
           },
           "cardHolderInitiated": true,
           "referenceId": "2b174787-bb93-40a4-8343-c7c9785c11a2"
+        }
+      },
+      "ccSaleOneTimeToken": {
+        "summary": "Basic call with a one-time token",
+        "value": {
+          "subMerchantId": "jpt-sim-md-1",
+          "paymentToken": {
+            "data": "<one-time token>"
+          },
+          "amount": 40,
+          "cardHolderInitiated": true,
+          "metadata": {
+            "test": "test"
+          }
         }
       }
     }

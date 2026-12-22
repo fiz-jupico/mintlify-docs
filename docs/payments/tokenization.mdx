@@ -71,10 +71,10 @@ All components are initialized from a browser authorization session that your ba
     - `POST /v1/transactions/creditcard/authorization` — place a hold to capture later.
     - `POST /v1/transactions/echeck/sale` — debit a bank account.
 
-    Use the OTT for one payment only. An [AVS-only check](/api-reference/card-transactions/check-a-billing-address-avs-only) before a card payment does not consume the OTT.
+    Use the OTT for one payment only. An [AVS-only check](/api-reference/card-transactions/check-a-billing-address-avs-only) leaves a one-time card token available for the payment that follows. You can't use a wallet token for this check.
   </Step>
   <Step title="Check whether you received a reusable token">
-    If you need to save the payment method, check the transaction response for a reusable token. Some wallet payments complete without creating one. Never store the OTT as a substitute.
+    Check `data.paymentToken` for a stored token before offering to save the payment method. A successful [wallet payment](/docs/payments/wallets#handling-the-transaction-complete-callback) can return without one. Never save the OTT as a substitute.
   </Step>
   <Step title="Save a reusable token with customer consent">
     If the customer agreed to future charges and you received a permanent token, save it with their customer record. For every future charge, pass the permanent token in the `paymentToken` object of your sale, authorization, subscription, or installment request — no new web component render is required.
@@ -90,7 +90,7 @@ Call [Create a browser session](/api-reference/session/create-a-browser-session)
 ```bash
 curl --location 'https://sandbox-platform.jupico.com/v1/sessions/browser/authorize' \
   --header 'Content-Type: application/json' \
-  --header 'Authorization: Basic ZGVtb0FwaVVzZXI6VjhtIXhQI2wyUXoz' \
+  --user "$API_USERNAME:$API_PASSWORD" \
   --data '{
     "subMerchantId": "jpt-sim-md-1",
     "cardTokenization": { "enabled": true },
@@ -126,7 +126,7 @@ Include the following object in your sale or authorization request. Replace the 
 
 ## Permanent token
 
-For [subscriptions](/docs/hosted/subscriptions#enroll-a-customer-through-the-api), use a permanent Jupico token. If you need to save a payment method without making a payment, send an unused one-time token in `paymentToken.data` to [Convert a one-time token](/api-reference/tokenization/convert-a-one-time-token) from your backend. Obtain the customer's consent first.
+For [subscriptions](/docs/hosted/subscriptions#enroll-a-customer-through-the-api), use a permanent Jupico token. To save a card without charging it, send an unused one-time card token in `paymentToken.data` to [Convert a one-time token](/api-reference/tokenization/convert-a-one-time-token) from your backend. Obtain the customer's consent first. If you already have a stored token, use it directly. For a bank account, see [Bank account tokenization](/docs/payments/bank-account/tokenization).
 
 **Characteristics:**
 

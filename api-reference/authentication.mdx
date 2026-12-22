@@ -12,9 +12,11 @@ Every Jupico API request uses [HTTP Basic authentication](https://developer.mozi
 
 ## Sending a request
 
+Set `API_USERNAME` and `API_PASSWORD` in your server environment before running the cURL examples. Use credentials for the environment you call.
+
 ```bash
 curl --location 'https://sandbox-platform.jupico.com/status' \
-  --user 'YOUR_API_USERNAME:YOUR_API_PASSWORD' \
+  --user "$API_USERNAME:$API_PASSWORD" \
   --header 'Accept: application/json'
 ```
 

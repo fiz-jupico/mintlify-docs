@@ -28,7 +28,7 @@ Call [`POST /v1/tokenization/bankaccount/raw`](/api-reference/tokenization/token
 ```bash
 curl --location 'https://sandbox-platform.jupico.com/v1/tokenization/bankaccount/raw' \
   --header 'Content-Type: application/json' \
-  --header 'Authorization: Basic <base64 of apiUser:password>' \
+  --user "$API_USERNAME:$API_PASSWORD" \
   --data '{
     "subMerchantId": "jpt-sim-md-1",
     "accountType": "checking",

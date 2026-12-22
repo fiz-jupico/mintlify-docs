@@ -59,7 +59,7 @@ The `<echeck-form>` component handles bank account collection, validation, and t
     ```bash
     curl --location 'https://sandbox-platform.jupico.com/v1/sessions/browser/authorize' \
       --header 'Content-Type: application/json' \
-      --header 'Authorization: Basic ZGVtb0FwaVVzZXI6VjhtIXhQI2wyUXoz' \
+      --user "$API_USERNAME:$API_PASSWORD" \
       --data '{
         "subMerchantId": "jpt-sim-md-1",
         "bankAccountTokenization": { "enabled": true }
@@ -94,6 +94,8 @@ The `<echeck-form>` component handles bank account collection, validation, and t
     Forward the `oneTimeToken` from your frontend to your application server through your own API endpoint.
   </Step>
   <Step title="Execute the payment via the Transaction API">
+    This example uses the bank account form. If you used the [bank account tokenization API](/docs/payments/bank-account/tokenization#use-the-token), send the stored bank token instead.
+
     Include this object in your [eCheck sale](/api-reference/echeck-transactions/process-an-echeck-sale) request. Replace the placeholder with the token from the component.
 
     ```json

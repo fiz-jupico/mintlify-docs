@@ -15,13 +15,13 @@ You can tokenize a card in two ways:
 
 ## Tokenize in the browser
 
-Render the `<tokenization-form>` web component on your checkout page. The component sends the card to Jupico and returns a one-time token. Your backend charges the one-time token and gets a permanent token back in the response.
+Render the `<tokenization-form>` web component on your checkout page. The component sends the card to Jupico and returns a one-time token. Use it for one payment. To save the card, check the response for a reusable token or [convert an unused one-time token](/docs/payments/tokenization#permanent-token) before charging it.
 
 See [Tokenization](/docs/payments/tokenization) for the full flow and [Web components](/docs/payments/web-components) for the component reference.
 
 ## Tokenize raw card data
 
-Call [`POST /v1/tokenization/creditcard/raw`](/api-reference/tokenization/tokenize-raw-card-data) from your server to exchange raw card data for a permanent token.
+Call [`POST /v1/tokenization/creditcard/raw`](/api-reference/tokenization/tokenize-raw-card-data) from your server to exchange raw card data for a one-time or stored card token, depending on your configuration.
 
 <Warning>
   Sending raw card numbers through your servers puts them in PCI DSS scope. Use this endpoint only if your systems are PCI DSS compliant.
@@ -55,7 +55,10 @@ curl --location 'https://sandbox-raw-tokenization.jupico.com/v1/tokenization/cre
 
 ### Use the token
 
-Set `paymentToken` in your transaction request to the complete `data.paymentToken` object from the response. The following example shows just that part of the request.
+Check `data.paymentToken` in the response.
+
+- If it contains `data`, send that value in [`paymentToken.data`](/docs/payments/tokenization#one-time-token) for one payment.
+- If it contains a stored token, send the type, provider, and token value as shown below. Leave out the card details returned for display.
 
 ```json
 {
@@ -70,7 +73,7 @@ Set `paymentToken` in your transaction request to the complete `data.paymentToke
 ```
 
 <Tip>
-  Store a token only if the customer agreed to save their card. Keep tokens on your backend.
+  Save only a reusable token, with the customer's consent. Keep tokens on your backend.
 </Tip>
 
 ### Errors

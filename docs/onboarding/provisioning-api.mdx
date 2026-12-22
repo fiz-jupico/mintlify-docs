@@ -89,7 +89,7 @@ Always send both `card` and `ach`, using `enabled: false` for a service the merc
 To change the selection while the submerchant is still in `review` status, send `services` to [Update Submerchant](/api-reference/provisioning/update-a-submerchant). The field is optional there — omit it to leave the current selection unchanged, or send it with the full intended selection to replace it. Once the submerchant is activated, the selection can no longer be changed through the API.
 
 <Warning>
-  Include `services` on every create request. The [create submerchant schema](/api-reference/provisioning/create-a-submerchant) requires it. Avoid relying on an implicit service selection.
+  **Breaking change — action required.** If your integration omits `services`, update [Create Submerchant](/api-reference/provisioning/create-a-submerchant) requests now, even if they still succeed. The schema requires `services`. A missing field can trigger `invalid_payload`. If you disable every service, Jupico returns `provisioning_no_service_selected`. Enable at least one service your product offers.
 </Warning>
 
 See the [Error Codes reference](/api-reference/error-codes) for the full list of provisioning rejection reasons.

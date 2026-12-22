@@ -34,7 +34,7 @@ Include the `applePay` configuration in your backend authorization session call 
 ```bash
 curl --location 'https://sandbox-platform.jupico.com/v1/sessions/browser/authorize' \
   --header 'Content-Type: application/json' \
-  --header 'Authorization: Basic ZGVtb0FwaVVzZXI6VjhtIXhQI2wyUXoz' \
+  --user "$API_USERNAME:$API_PASSWORD" \
   --data '{
     "subMerchantId": "jpt-sim-md-1",
     "applePay": { "enabled": true, "amount": 23, "description": "test applePay" }
@@ -84,7 +84,7 @@ Include the `googlePay` configuration in your backend authorization session call
 ```bash
 curl --location 'https://sandbox-platform.jupico.com/v1/sessions/browser/authorize' \
   --header 'Content-Type: application/json' \
-  --header 'Authorization: Basic ZGVtb0FwaVVzZXI6VjhtIXhQI2wyUXoz' \
+  --user "$API_USERNAME:$API_PASSWORD" \
   --data '{
     "subMerchantId": "jpt-sim-md-1",
     "googlePay": { "enabled": true, "amount": 23, "description": "test googlePay" }
@@ -114,7 +114,7 @@ To enable both Apple Pay and Google Pay together, include both configurations in
 ```bash
 curl --location 'https://sandbox-platform.jupico.com/v1/sessions/browser/authorize' \
   --header 'Content-Type: application/json' \
-  --header 'Authorization: Basic ZGVtb0FwaVVzZXI6VjhtIXhQI2wyUXoz' \
+  --user "$API_USERNAME:$API_PASSWORD" \
   --data '{
     "subMerchantId": "jpt-sim-md-1",
     "cardTokenization": { "enabled": true },
@@ -126,24 +126,20 @@ curl --location 'https://sandbox-platform.jupico.com/v1/sessions/browser/authori
 
 ## Send a decrypted wallet payment
 
-If your platform decrypts the wallet response itself, confirm processor support with Jupico before you integrate. For a [card sale](/api-reference/card-transactions/process-a-card-sale) or [authorization](/api-reference/card-transactions/authorize-a-card), use `paymentToken.type` of `creditcard` and set `paymentToken.token.provider` to `raw-applepay` or `raw-googlepay`. This path is separate from the web component flow.
-
-Put the decrypted fields in `paymentToken.token.paymentData`. Set `authMethod` to `CRYPTOGRAM3DS` and include `dpan`, `expirationMonth` (MM), `expirationYear` (YY), and `cryptogram`. Omit `paymentToken.token.token` and `paymentToken.token.tokenSessionId`. See the [field validation rules](/api-reference/field-validation-rules) for formats and optional fields.
+If your platform decrypts Apple Pay or Google Pay payments, contact Jupico to confirm processor support and request setup instructions for [sales](/api-reference/card-transactions/process-a-card-sale) and [authorizations](/api-reference/card-transactions/authorize-a-card). The web component examples on this page use Jupico's hosted wallet flow.
 
 ## Handling the transaction-complete callback
 
-Both wallet components invoke `transaction-complete` when the payment sheet closes. On success, forward the token to your backend for processing. A successful wallet payment can complete without returning a reusable card token.
+Both wallet components invoke `transaction-complete` when the payment sheet closes. On success, forward the token to your backend for processing. Check the sale or authorization response before offering to save a card. Some wallet payments succeed without returning a reusable token. Never save a one-time token for a later charge.
 
 ```javascript
 function handleWalletAuthorization(event) {
   if (event.success) {
     // Forward the tokenized result to your backend for a sale or authorization.
   } else if (event.cancelled) {
-    // Customer dismissed the sheet — no action required
-    console.log("Wallet payment cancelled");
+    // Leave checkout open so the customer can choose another payment method.
   } else {
-    // Handle error state
-    console.error("Wallet payment error");
+    // Show an error without displaying or logging the payment data.
   }
 }
 ```
