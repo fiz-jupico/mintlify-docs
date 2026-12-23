@@ -21926,6 +21926,57 @@
                         "type": "boolean",
                         "description": "Whether the transaction has been voided."
                       },
+                      "isReturned": {
+                        "type": "boolean",
+                        "description": "Whether the bank returned this eCheck payment, before or after funding. Use `nonFundedReturn` to tell the two apart. See [Returns and refunds](/docs/payments/ach-echeck#returns-and-refunds)."
+                      },
+                      "nonFundedReturn": {
+                        "type": "boolean",
+                        "description": "Whether the bank returned this eCheck payment before the merchant was funded. When `true`, `status` stays `succeeded` but no money was collected, and `declineReason` holds the bank's return reason."
+                      },
+                      "declineReason": {
+                        "type": "object",
+                        "description": "Reason the payment did not complete. For a non-funded eCheck return, holds the bank's return reason, with the ACH return code in `responseCodes.processor.code`.",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "description": "Source of the decline, such as `issuer`."
+                          },
+                          "error": {
+                            "type": "object",
+                            "description": "Jupico error for the decline.",
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "description": "Machine-readable error code, such as `tx_echeck_insufficient_funds`."
+                              },
+                              "message": {
+                                "type": "string",
+                                "description": "Human-readable error message."
+                              }
+                            }
+                          },
+                          "responseCodes": {
+                            "type": "object",
+                            "description": "Codes returned by the processor.",
+                            "properties": {
+                              "processor": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "description": "Processor response code. For an eCheck return, the ACH return code, such as `R01`."
+                                  },
+                                  "codeDescription": {
+                                    "type": "string",
+                                    "description": "Description of the processor response code, such as `Insufficient Funds`."
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
                       "taxAmount": {
                         "type": "number",
                         "description": "Sales tax portion of the amount."
