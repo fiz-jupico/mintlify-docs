@@ -12701,7 +12701,7 @@
     "schemas": {
       "metadata": {
         "type": "object",
-        "description": "metadata is an object that can host as much as 50 key-value pairs, where the keys can be at most 40 char length and can’t include the characters “[“ or “]”, and the values must be strings and cannot exceed 500 chars [Learn more about metadata](https://docs.jupico.com/docs/metadata#/)",
+        "description": "Send up to 50 key-value pairs. Keys can contain up to 40 characters and cannot include `[` or `]`. Each value must be a string of up to 500 characters. See [field rules by endpoint](/api-reference/field-validation-rules#fields-by-endpoint).",
         "additionalProperties": {
           "type": "string",
           "maxLength": 500
