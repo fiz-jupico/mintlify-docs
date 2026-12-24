@@ -156,6 +156,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
 A bank can return an eCheck before funding (**non-funded return**) or after funding (**funded return**). Both appear in the **eCheck Returns** report. Use the **Type** filter to distinguish them. The **Declined** report covers card payments. A non-funded return contributes nothing to payouts or available balance.
 
+When you [list transactions](/api-reference/query/list-transactions), check the return fields as well as the payment status. If `isReturned` and `nonFundedReturn` are both `true`, the bank returned the payment before funding, even if `status` is `succeeded`.
+
 You can [refund a settled debit](/api-reference/echeck-transactions/refund-an-echeck-transaction) in full. Send the original `transactionId` and `subMerchantId`. Omit `amount` because Jupico uses the original debit amount. See [eCheck return payloads](/api-reference/webhooks#echeck-return-payloads) for the bank's return reason.
 
 ## Receipts

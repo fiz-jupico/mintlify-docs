@@ -10,7 +10,7 @@ You can tokenize a card in two ways:
 
 | Option | Where the card data goes | Use it when |
 | --- | --- | --- |
-| Card web component | Straight from the browser to Jupico | You collect cards in your own checkout and want to stay out of PCI scope |
+| Card web component | Straight from the browser to Jupico | You want card numbers to go directly to Jupico from your checkout |
 | Raw card tokenization API | Through your servers to Jupico | Your systems are PCI DSS compliant and already handle card numbers |
 
 ## Tokenize in the browser
@@ -21,7 +21,7 @@ See [Tokenization](/docs/payments/tokenization) for the full flow and [Web compo
 
 ## Tokenize raw card data
 
-Call [`POST /v1/tokenization/creditcard/raw`](/api-reference/tokenization/tokenize-raw-card-data) from your server to exchange raw card data for a one-time or stored card token, depending on your configuration.
+Call [`POST /v1/tokenization/creditcard/raw`](/api-reference/tokenization/tokenize-raw-card-data) from your server to exchange raw card data for a token. Check the [response](#use-the-token) to see which kind you received.
 
 <Warning>
   Sending raw card numbers through your servers puts them in PCI DSS scope. Use this endpoint only if your systems are PCI DSS compliant.
@@ -35,7 +35,7 @@ Call [`POST /v1/tokenization/creditcard/raw`](/api-reference/tokenization/tokeni
 
 ### Send the request
 
-Use the credentials for your Raw tokenization key. The example includes the optional `Cvv` field.
+Set `RAW_API_USERNAME` and `RAW_API_PASSWORD` on your server using your Raw tokenization key. The example includes the optional `Cvv` field.
 
 ```bash
 curl --location 'https://sandbox-raw-tokenization.jupico.com/v1/tokenization/creditcard/raw' \

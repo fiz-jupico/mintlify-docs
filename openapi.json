@@ -37,7 +37,7 @@
     },
     {
       "name": "Tokenization",
-      "description": "Convert one-time tokens from the web components into permanent Jupico tokens, tokenize raw card data if your systems are PCI DSS compliant, or tokenize raw bank account data."
+      "description": "Convert an unused one-time card token into a stored card token, tokenize raw card data if your systems are PCI DSS compliant, or tokenize raw bank account data."
     },
     {
       "name": "Customer",
@@ -6866,7 +6866,7 @@
           "Tokenization"
         ],
         "summary": "Tokenize raw card data",
-        "description": "Exchange card details for a one-time or stored card token, depending on your configuration. Use a [Raw tokenization key](/api-reference/authentication#manage-api-keys-in-backoffice) on this host. Card tokenization must be enabled for your product and submerchant. Use separate Standard credentials for subsequent payments.",
+        "description": "Exchange card details for a token. Check `data.paymentToken` in the response to see whether you received a one-time or stored card token. Use a [Raw tokenization key](/api-reference/authentication#manage-api-keys-in-backoffice) on this host. Card tokenization must be enabled for your product and submerchant. Use separate Standard credentials for subsequent payments.",
         "operationId": "ccRawTokenize",
         "servers": [
           {
@@ -13319,7 +13319,7 @@
                 "description": "Statement text for a MID with soft descriptors enabled."
               }
             },
-            "description": "The original transaction determines the statement descriptor. Confirm support before sending an override."
+            "description": "Leave this field out of void requests. The original transaction determines the statement descriptor."
           }
         },
         "required": [
@@ -14973,7 +14973,7 @@
         }
       },
       "ccRawTokenize": {
-        "description": "Use a Raw tokenization key. Your configuration determines whether the response contains a one-time or stored card token.",
+        "description": "Use a Raw tokenization key for this request.",
         "required": true,
         "content": {
           "application/json": {
@@ -21165,7 +21165,7 @@
                   "type": "object",
                   "properties": {
                     "paymentToken": {
-                      "description": "A one-time token or a stored card token, depending on how raw tokenization is set up for you.",
+                      "description": "A one-time token contains `data`. A stored card token contains `type` and `token`. Save only a stored token with the customer's consent.",
                       "oneOf": [
                         {
                           "$ref": "#/components/schemas/OneTimeToken"
@@ -21464,6 +21464,57 @@
                       "voided": {
                         "type": "boolean",
                         "description": "Whether the transaction has been voided."
+                      },
+                      "isReturned": {
+                        "type": "boolean",
+                        "description": "Whether the bank returned this eCheck payment, before or after funding. Use `nonFundedReturn` to tell the two apart. See [Returns and refunds](/docs/payments/ach-echeck#returns-and-refunds)."
+                      },
+                      "nonFundedReturn": {
+                        "type": "boolean",
+                        "description": "Whether the bank returned this eCheck payment before the merchant was funded. When `true`, `status` stays `succeeded` but no money was collected, and `declineReason` holds the bank's return reason."
+                      },
+                      "declineReason": {
+                        "type": "object",
+                        "description": "Reason the payment did not complete. For a non-funded eCheck return, holds the bank's return reason, with the ACH return code in `responseCodes.processor.code`.",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "description": "Source of the decline, such as `issuer`."
+                          },
+                          "error": {
+                            "type": "object",
+                            "description": "Jupico error for the decline.",
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "description": "Machine-readable error code, such as `tx_echeck_insufficient_funds`."
+                              },
+                              "message": {
+                                "type": "string",
+                                "description": "Human-readable error message."
+                              }
+                            }
+                          },
+                          "responseCodes": {
+                            "type": "object",
+                            "description": "Codes returned by the processor.",
+                            "properties": {
+                              "processor": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "description": "Processor response code. For an eCheck return, the ACH return code, such as `R01`."
+                                  },
+                                  "codeDescription": {
+                                    "type": "string",
+                                    "description": "Description of the processor response code, such as `Insufficient Funds`."
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
                       },
                       "taxAmount": {
                         "type": "number",
