@@ -10,18 +10,18 @@ You can tokenize a card in two ways:
 
 | Option | Where the card data goes | Use it when |
 | --- | --- | --- |
-| Card web component | Straight from the browser to Jupico | You collect cards in your own checkout and want to stay out of PCI scope |
+| Card web component | Straight from the browser to Jupico | You want card numbers to go directly to Jupico from your checkout |
 | Raw card tokenization API | Through your servers to Jupico | Your systems are PCI DSS compliant and already handle card numbers |
 
 ## Tokenize in the browser
 
-Render the `<tokenization-form>` web component on your checkout page. The component sends the card to Jupico and returns a one-time token. Your backend charges the one-time token and gets a permanent token back in the response.
+Render the `<tokenization-form>` web component on your checkout page. The component sends the card to Jupico and returns a one-time token. Use it for one payment. To save the card, check the response for a reusable token or [convert an unused one-time token](/docs/payments/tokenization#permanent-token) before charging it.
 
 See [Tokenization](/docs/payments/tokenization) for the full flow and [Web components](/docs/payments/web-components) for the component reference.
 
 ## Tokenize raw card data
 
-Call [`POST /v1/tokenization/creditcard/raw`](/api-reference/tokenization/tokenize-raw-card-data) from your server to exchange raw card data for a permanent token.
+Call [`POST /v1/tokenization/creditcard/raw`](/api-reference/tokenization/tokenize-raw-card-data) from your server to exchange raw card data for a token. Check the [response](#use-the-token) to see which kind you received.
 
 <Warning>
   Sending raw card numbers through your servers puts them in PCI DSS scope. Use this endpoint only if your systems are PCI DSS compliant.
@@ -29,15 +29,18 @@ Call [`POST /v1/tokenization/creditcard/raw`](/api-reference/tokenization/tokeni
 
 ### Before you start
 
-- Your API user needs raw tokenization access, and card tokenization must be enabled for the product and the submerchant. Ask your Jupico contact to set this up.
+- Confirm that card tokenization is enabled for your product and the submerchant.
+- Create a [Raw tokenization API key](/api-reference/authentication#manage-api-keys-in-backoffice) for this call. Use a separate Standard key for the sale or authorization.
 - This endpoint runs on its own host. Use the server URL shown in the [API reference](/api-reference/tokenization/tokenize-raw-card-data), not the platform host.
 
 ### Send the request
 
+Set `RAW_API_USERNAME` and `RAW_API_PASSWORD` on your server using your Raw tokenization key. The example includes the optional `Cvv` field.
+
 ```bash
 curl --location 'https://sandbox-raw-tokenization.jupico.com/v1/tokenization/creditcard/raw' \
   --header 'Content-Type: application/json' \
-  --header 'Authorization: Basic <base64 of apiUser:password>' \
+  --user "$RAW_API_USERNAME:$RAW_API_PASSWORD" \
   --data '{
     "subMerchantId": "jpt-sim-md-1",
     "CardHolderName": "John Doe",
@@ -52,20 +55,25 @@ curl --location 'https://sandbox-raw-tokenization.jupico.com/v1/tokenization/cre
 
 ### Use the token
 
-The response contains `data.paymentToken`. Store it with the customer record, then send it as the `paymentToken` on later transactions:
+Check `data.paymentToken` in the response.
+
+- If it contains `data`, send that value in [`paymentToken.data`](/docs/payments/tokenization#one-time-token) for one payment.
+- If it contains a stored token, send the type, provider, and token value as shown below. Leave out the card details returned for display.
 
 ```json
-"paymentToken": {
-  "type": "creditcard",
-  "token": {
-    "provider": "jupico",
-    "token": "5dd19881-b437-42b0-9c9b-7773ebb598eb"
+{
+  "paymentToken": {
+    "type": "creditcard",
+    "token": {
+      "provider": "jupico",
+      "token": "5dd19881-b437-42b0-9c9b-7773ebb598eb"
+    }
   }
 }
 ```
 
 <Tip>
-  Store a token only if the customer agreed to save their card. Keep tokens on your backend.
+  Save only a reusable token, with the customer's consent. Keep tokens on your backend.
 </Tip>
 
 ### Errors

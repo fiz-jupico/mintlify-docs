@@ -53,6 +53,35 @@ A payment link should define:
 - **Metadata** — key-value pairs for reconciliation and reporting
 - **Return or confirmation messaging** — what the customer sees after completing or abandoning payment
 
+## Email a receipt
+
+Receipts are off by default. To email one after payment, enable both fields below in the [create](/api-reference/payment-links/create-a-payment-link) or [update](/api-reference/payment-links/update-a-payment-link) request. The payer must enter an email address on the hosted page. Enabling receipts without email collection returns HTTP `400`.
+
+```json Receipt settings excerpt
+{
+  "receipt": { "enabled": true },
+  "hostedSession": {
+    "functions": { "collectEmail": { "enabled": true } }
+  }
+}
+```
+
+## Edit a shared link in Backoffice
+
+With Payment Links enabled, a Manager, Employee, or Sales Clerk can edit an open, unexpired link from the payment links list or its details. The URL and amount mode stay the same.
+
+| Amount mode | What you can change |
+| --- | --- |
+| Fixed | Amount |
+| Payer enters the amount | Minimum amount |
+| Suggested amounts | Suggestions and minimum amount |
+
+The new values must fit the account's transaction limit and, if you accept bank accounts, its eCheck limit. Earlier payments on a multi-use link keep their original amounts. Notify the payer yourself if needed. If the payer already has the page open, Jupico blocks the payment when the fixed amount changes, the entered amount falls below the new minimum, or the chosen suggestion is no longer available. Ask the payer to review the updated amount or options before submitting again.
+
+<Warning>
+  If a payer reports an error and the outcome is unclear, check the [payment link](/api-reference/query/list-payment-links) and [transaction](/api-reference/query/list-transactions) before sending a replacement. A second payment can charge the customer twice.
+</Warning>
+
 ## Backoffice vs API
 
 <CardGroup cols={2}>

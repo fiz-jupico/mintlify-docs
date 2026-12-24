@@ -37,7 +37,7 @@
     },
     {
       "name": "Tokenization",
-      "description": "Convert one-time tokens from the web components into permanent Jupico tokens, tokenize raw card data if your systems are PCI DSS compliant, or tokenize raw bank account data."
+      "description": "Convert an unused one-time card token into a stored card token, tokenize raw card data if your systems are PCI DSS compliant, or tokenize raw bank account data."
     },
     {
       "name": "Customer",
@@ -655,65 +655,7 @@
                             "description": "Event-based fees, one entry per transaction event type."
                           },
                           "perPeriod": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "period": {
-                                  "type": "string",
-                                  "example": "daily",
-                                  "enum": [
-                                    "today",
-                                    "yesterday",
-                                    "last-7-days",
-                                    "this-month",
-                                    "this-year",
-                                    "last-6-months",
-                                    "one-time",
-                                    "daily",
-                                    "weekly",
-                                    "monthly",
-                                    "quarterly",
-                                    "per-semester",
-                                    "annually"
-                                  ],
-                                  "description": "Billing period for this recurring fee."
-                                },
-                                "fixed": {
-                                  "type": "number",
-                                  "example": 3,
-                                  "description": "Fixed fee amount charged each time this event occurs."
-                                },
-                                "since": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-01T03:00:00.000Z",
-                                  "description": "Start of the window during which this fee applies (ISO 8601)."
-                                },
-                                "until": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-23T03:00:00.000Z",
-                                  "description": "End of the window during which this fee applies (ISO 8601)."
-                                },
-                                "status": {
-                                  "type": "string",
-                                  "example": "enabled",
-                                  "description": "Whether this recurring fee is currently active."
-                                },
-                                "isTriggerFirstTx": {
-                                  "type": "boolean",
-                                  "example": false,
-                                  "description": "When true, the recurring fee starts only after the merchant processes their first transaction."
-                                },
-                                "isProrated": {
-                                  "type": "boolean",
-                                  "example": true,
-                                  "description": "Whether the first billing period is prorated."
-                                }
-                              }
-                            },
-                            "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                            "$ref": "#/components/schemas/ScheduledFees"
                           }
                         },
                         "description": "Fee configuration at the platform level."
@@ -1165,65 +1107,7 @@
                             "description": "Event-based fees, one entry per transaction event type."
                           },
                           "perPeriod": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "period": {
-                                  "type": "string",
-                                  "example": "daily",
-                                  "enum": [
-                                    "today",
-                                    "yesterday",
-                                    "last-7-days",
-                                    "this-month",
-                                    "this-year",
-                                    "last-6-months",
-                                    "one-time",
-                                    "daily",
-                                    "weekly",
-                                    "monthly",
-                                    "quarterly",
-                                    "per-semester",
-                                    "annually"
-                                  ],
-                                  "description": "Billing period for this recurring fee."
-                                },
-                                "fixed": {
-                                  "type": "number",
-                                  "example": 3,
-                                  "description": "Fixed fee amount charged each time this event occurs."
-                                },
-                                "since": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-01T03:00:00.000Z",
-                                  "description": "Start of the window during which this fee applies (ISO 8601)."
-                                },
-                                "until": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-23T03:00:00.000Z",
-                                  "description": "End of the window during which this fee applies (ISO 8601)."
-                                },
-                                "status": {
-                                  "type": "string",
-                                  "example": "enabled",
-                                  "description": "Whether this recurring fee is currently active."
-                                },
-                                "isTriggerFirstTx": {
-                                  "type": "boolean",
-                                  "example": false,
-                                  "description": "When true, the recurring fee starts only after the merchant processes their first transaction."
-                                },
-                                "isProrated": {
-                                  "type": "boolean",
-                                  "example": true,
-                                  "description": "Whether the first billing period is prorated."
-                                }
-                              }
-                            },
-                            "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                            "$ref": "#/components/schemas/ScheduledFees"
                           }
                         },
                         "description": "Fee configuration at the Service Provider product level."
@@ -1260,6 +1144,26 @@
                         "email": "mail_m@asd.com"
                       }
                     ]
+                  },
+                  "fees": {
+                    "platform": {
+                      "perPeriod": [
+                        {
+                          "feeScheduleId": "3f1c2a9e-8b7d-4c5e-9a61-2d4f8e0b7c13",
+                          "period": "monthly",
+                          "fixed": 25,
+                          "status": "enabled",
+                          "description": "Platform subscription"
+                        },
+                        {
+                          "feeScheduleId": "c23b205a-244b-4962-9337-a5b68f1c874e",
+                          "period": "monthly",
+                          "fixed": 3,
+                          "status": "enabled",
+                          "description": "Reporting"
+                        }
+                      ]
+                    }
                   }
                 },
                 "required": [
@@ -1827,65 +1731,7 @@
                             "description": "Event-based fees, one entry per transaction event type."
                           },
                           "perPeriod": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "period": {
-                                  "type": "string",
-                                  "example": "daily",
-                                  "enum": [
-                                    "today",
-                                    "yesterday",
-                                    "last-7-days",
-                                    "this-month",
-                                    "this-year",
-                                    "last-6-months",
-                                    "one-time",
-                                    "daily",
-                                    "weekly",
-                                    "monthly",
-                                    "quarterly",
-                                    "per-semester",
-                                    "annually"
-                                  ],
-                                  "description": "Billing period for this recurring fee."
-                                },
-                                "fixed": {
-                                  "type": "number",
-                                  "example": 3,
-                                  "description": "Fixed fee amount charged each time this event occurs."
-                                },
-                                "since": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-01T03:00:00.000Z",
-                                  "description": "Start of the window during which this fee applies (ISO 8601)."
-                                },
-                                "until": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-23T03:00:00.000Z",
-                                  "description": "End of the window during which this fee applies (ISO 8601)."
-                                },
-                                "status": {
-                                  "type": "string",
-                                  "example": "enabled",
-                                  "description": "Whether this recurring fee is currently active."
-                                },
-                                "isTriggerFirstTx": {
-                                  "type": "boolean",
-                                  "example": false,
-                                  "description": "When true, the recurring fee starts only after the merchant processes their first transaction."
-                                },
-                                "isProrated": {
-                                  "type": "boolean",
-                                  "example": true,
-                                  "description": "Whether the first billing period is prorated."
-                                }
-                              }
-                            },
-                            "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                            "$ref": "#/components/schemas/ScheduledFees"
                           }
                         },
                         "description": "Fee configuration at the platform level."
@@ -2337,65 +2183,7 @@
                             "description": "Event-based fees, one entry per transaction event type."
                           },
                           "perPeriod": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "period": {
-                                  "type": "string",
-                                  "example": "daily",
-                                  "enum": [
-                                    "today",
-                                    "yesterday",
-                                    "last-7-days",
-                                    "this-month",
-                                    "this-year",
-                                    "last-6-months",
-                                    "one-time",
-                                    "daily",
-                                    "weekly",
-                                    "monthly",
-                                    "quarterly",
-                                    "per-semester",
-                                    "annually"
-                                  ],
-                                  "description": "Billing period for this recurring fee."
-                                },
-                                "fixed": {
-                                  "type": "number",
-                                  "example": 3,
-                                  "description": "Fixed fee amount charged each time this event occurs."
-                                },
-                                "since": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-01T03:00:00.000Z",
-                                  "description": "Start of the window during which this fee applies (ISO 8601)."
-                                },
-                                "until": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-23T03:00:00.000Z",
-                                  "description": "End of the window during which this fee applies (ISO 8601)."
-                                },
-                                "status": {
-                                  "type": "string",
-                                  "example": "enabled",
-                                  "description": "Whether this recurring fee is currently active."
-                                },
-                                "isTriggerFirstTx": {
-                                  "type": "boolean",
-                                  "example": false,
-                                  "description": "When true, the recurring fee starts only after the merchant processes their first transaction."
-                                },
-                                "isProrated": {
-                                  "type": "boolean",
-                                  "example": true,
-                                  "description": "Whether the first billing period is prorated."
-                                }
-                              }
-                            },
-                            "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                            "$ref": "#/components/schemas/ScheduledFees"
                           }
                         },
                         "description": "Fee configuration at the Service Provider product level."
@@ -3048,65 +2836,7 @@
                                   "description": "Event-based fees, one entry per transaction event type."
                                 },
                                 "perPeriod": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object",
-                                    "properties": {
-                                      "period": {
-                                        "type": "string",
-                                        "example": "daily",
-                                        "enum": [
-                                          "today",
-                                          "yesterday",
-                                          "last-7-days",
-                                          "this-month",
-                                          "this-year",
-                                          "last-6-months",
-                                          "one-time",
-                                          "daily",
-                                          "weekly",
-                                          "monthly",
-                                          "quarterly",
-                                          "per-semester",
-                                          "annually"
-                                        ],
-                                        "description": "Billing period for this recurring fee."
-                                      },
-                                      "fixed": {
-                                        "type": "number",
-                                        "example": 3,
-                                        "description": "Fixed fee amount charged each time this event occurs."
-                                      },
-                                      "since": {
-                                        "type": "string",
-                                        "format": "date-time",
-                                        "example": "2025-08-01T03:00:00.000Z",
-                                        "description": "Start of the window during which this fee applies (ISO 8601)."
-                                      },
-                                      "until": {
-                                        "type": "string",
-                                        "format": "date-time",
-                                        "example": "2025-08-23T03:00:00.000Z",
-                                        "description": "End of the window during which this fee applies (ISO 8601)."
-                                      },
-                                      "status": {
-                                        "type": "string",
-                                        "example": "enabled",
-                                        "description": "Whether this recurring fee is currently active."
-                                      },
-                                      "isTriggerFirstTx": {
-                                        "type": "boolean",
-                                        "example": false,
-                                        "description": "When true, the recurring fee starts only after the merchant processes their first transaction."
-                                      },
-                                      "isProrated": {
-                                        "type": "boolean",
-                                        "example": true,
-                                        "description": "Whether the first billing period is prorated."
-                                      }
-                                    }
-                                  },
-                                  "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                                  "$ref": "#/components/schemas/ScheduledFees"
                                 }
                               },
                               "description": "Fee configuration at the platform level."
@@ -3558,65 +3288,7 @@
                                   "description": "Event-based fees, one entry per transaction event type."
                                 },
                                 "perPeriod": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object",
-                                    "properties": {
-                                      "period": {
-                                        "type": "string",
-                                        "example": "daily",
-                                        "enum": [
-                                          "today",
-                                          "yesterday",
-                                          "last-7-days",
-                                          "this-month",
-                                          "this-year",
-                                          "last-6-months",
-                                          "one-time",
-                                          "daily",
-                                          "weekly",
-                                          "monthly",
-                                          "quarterly",
-                                          "per-semester",
-                                          "annually"
-                                        ],
-                                        "description": "Billing period for this recurring fee."
-                                      },
-                                      "fixed": {
-                                        "type": "number",
-                                        "example": 3,
-                                        "description": "Fixed fee amount charged each time this event occurs."
-                                      },
-                                      "since": {
-                                        "type": "string",
-                                        "format": "date-time",
-                                        "example": "2025-08-01T03:00:00.000Z",
-                                        "description": "Start of the window during which this fee applies (ISO 8601)."
-                                      },
-                                      "until": {
-                                        "type": "string",
-                                        "format": "date-time",
-                                        "example": "2025-08-23T03:00:00.000Z",
-                                        "description": "End of the window during which this fee applies (ISO 8601)."
-                                      },
-                                      "status": {
-                                        "type": "string",
-                                        "example": "enabled",
-                                        "description": "Whether this recurring fee is currently active."
-                                      },
-                                      "isTriggerFirstTx": {
-                                        "type": "boolean",
-                                        "example": false,
-                                        "description": "When true, the recurring fee starts only after the merchant processes their first transaction."
-                                      },
-                                      "isProrated": {
-                                        "type": "boolean",
-                                        "example": true,
-                                        "description": "Whether the first billing period is prorated."
-                                      }
-                                    }
-                                  },
-                                  "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                                  "$ref": "#/components/schemas/ScheduledFees"
                                 }
                               },
                               "description": "Fee configuration at the Service Provider product level."
@@ -3690,14 +3362,6 @@
                           "expectedMonthlyVolume": 200
                         }
                       }
-                    }
-                  ],
-                  "payoutBankAccounts": [
-                    {
-                      "accountRouting": "123123122",
-                      "accountNumber": "8789545642",
-                      "accountType": "checking",
-                      "nameOnAccount": "Updatedjonnydooeiacc"
                     }
                   ],
                   "dryRun": true
@@ -4270,65 +3934,7 @@
                             "description": "Event-based fees, one entry per transaction event type."
                           },
                           "perPeriod": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "period": {
-                                  "type": "string",
-                                  "example": "daily",
-                                  "enum": [
-                                    "today",
-                                    "yesterday",
-                                    "last-7-days",
-                                    "this-month",
-                                    "this-year",
-                                    "last-6-months",
-                                    "one-time",
-                                    "daily",
-                                    "weekly",
-                                    "monthly",
-                                    "quarterly",
-                                    "per-semester",
-                                    "annually"
-                                  ],
-                                  "description": "Billing period for this recurring fee."
-                                },
-                                "fixed": {
-                                  "type": "number",
-                                  "example": 3,
-                                  "description": "Fixed fee amount charged each time this event occurs."
-                                },
-                                "since": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-01T03:00:00.000Z",
-                                  "description": "Start of the window during which this fee applies (ISO 8601)."
-                                },
-                                "until": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-23T03:00:00.000Z",
-                                  "description": "End of the window during which this fee applies (ISO 8601)."
-                                },
-                                "status": {
-                                  "type": "string",
-                                  "example": "enabled",
-                                  "description": "Whether this recurring fee is currently active."
-                                },
-                                "isTriggerFirstTx": {
-                                  "type": "boolean",
-                                  "example": false,
-                                  "description": "When true, the recurring fee starts only after the merchant processes their first transaction."
-                                },
-                                "isProrated": {
-                                  "type": "boolean",
-                                  "example": true,
-                                  "description": "Whether the first billing period is prorated."
-                                }
-                              }
-                            },
-                            "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                            "$ref": "#/components/schemas/ScheduledFees"
                           }
                         },
                         "description": "Fee configuration at the platform level."
@@ -4780,65 +4386,7 @@
                             "description": "Event-based fees, one entry per transaction event type."
                           },
                           "perPeriod": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "period": {
-                                  "type": "string",
-                                  "example": "daily",
-                                  "enum": [
-                                    "today",
-                                    "yesterday",
-                                    "last-7-days",
-                                    "this-month",
-                                    "this-year",
-                                    "last-6-months",
-                                    "one-time",
-                                    "daily",
-                                    "weekly",
-                                    "monthly",
-                                    "quarterly",
-                                    "per-semester",
-                                    "annually"
-                                  ],
-                                  "description": "Billing period for this recurring fee."
-                                },
-                                "fixed": {
-                                  "type": "number",
-                                  "example": 3,
-                                  "description": "Fixed fee amount charged each time this event occurs."
-                                },
-                                "since": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-01T03:00:00.000Z",
-                                  "description": "Start of the window during which this fee applies (ISO 8601)."
-                                },
-                                "until": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-23T03:00:00.000Z",
-                                  "description": "End of the window during which this fee applies (ISO 8601)."
-                                },
-                                "status": {
-                                  "type": "string",
-                                  "example": "enabled",
-                                  "description": "Whether this recurring fee is currently active."
-                                },
-                                "isTriggerFirstTx": {
-                                  "type": "boolean",
-                                  "example": false,
-                                  "description": "When true, the recurring fee starts only after the merchant processes their first transaction."
-                                },
-                                "isProrated": {
-                                  "type": "boolean",
-                                  "example": true,
-                                  "description": "Whether the first billing period is prorated."
-                                }
-                              }
-                            },
-                            "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                            "$ref": "#/components/schemas/ScheduledFees"
                           }
                         },
                         "description": "Fee configuration at the Service Provider product level."
@@ -5436,65 +4984,7 @@
                             "description": "Event-based fees, one entry per transaction event type."
                           },
                           "perPeriod": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "period": {
-                                  "type": "string",
-                                  "example": "daily",
-                                  "enum": [
-                                    "today",
-                                    "yesterday",
-                                    "last-7-days",
-                                    "this-month",
-                                    "this-year",
-                                    "last-6-months",
-                                    "one-time",
-                                    "daily",
-                                    "weekly",
-                                    "monthly",
-                                    "quarterly",
-                                    "per-semester",
-                                    "annually"
-                                  ],
-                                  "description": "Billing period for this recurring fee."
-                                },
-                                "fixed": {
-                                  "type": "number",
-                                  "example": 3,
-                                  "description": "Fixed fee amount charged each time this event occurs."
-                                },
-                                "since": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-01T03:00:00.000Z",
-                                  "description": "Start of the window during which this fee applies (ISO 8601)."
-                                },
-                                "until": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-23T03:00:00.000Z",
-                                  "description": "End of the window during which this fee applies (ISO 8601)."
-                                },
-                                "status": {
-                                  "type": "string",
-                                  "example": "enabled",
-                                  "description": "Whether this recurring fee is currently active."
-                                },
-                                "isTriggerFirstTx": {
-                                  "type": "boolean",
-                                  "example": false,
-                                  "description": "When true, the recurring fee starts only after the merchant processes their first transaction."
-                                },
-                                "isProrated": {
-                                  "type": "boolean",
-                                  "example": true,
-                                  "description": "Whether the first billing period is prorated."
-                                }
-                              }
-                            },
-                            "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                            "$ref": "#/components/schemas/ScheduledFees"
                           }
                         },
                         "description": "Fee configuration at the platform level."
@@ -5946,65 +5436,7 @@
                             "description": "Event-based fees, one entry per transaction event type."
                           },
                           "perPeriod": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "period": {
-                                  "type": "string",
-                                  "example": "daily",
-                                  "enum": [
-                                    "today",
-                                    "yesterday",
-                                    "last-7-days",
-                                    "this-month",
-                                    "this-year",
-                                    "last-6-months",
-                                    "one-time",
-                                    "daily",
-                                    "weekly",
-                                    "monthly",
-                                    "quarterly",
-                                    "per-semester",
-                                    "annually"
-                                  ],
-                                  "description": "Billing period for this recurring fee."
-                                },
-                                "fixed": {
-                                  "type": "number",
-                                  "example": 3,
-                                  "description": "Fixed fee amount charged each time this event occurs."
-                                },
-                                "since": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-01T03:00:00.000Z",
-                                  "description": "Start of the window during which this fee applies (ISO 8601)."
-                                },
-                                "until": {
-                                  "type": "string",
-                                  "format": "date-time",
-                                  "example": "2025-08-23T03:00:00.000Z",
-                                  "description": "End of the window during which this fee applies (ISO 8601)."
-                                },
-                                "status": {
-                                  "type": "string",
-                                  "example": "enabled",
-                                  "description": "Whether this recurring fee is currently active."
-                                },
-                                "isTriggerFirstTx": {
-                                  "type": "boolean",
-                                  "example": false,
-                                  "description": "When true, the recurring fee starts only after the merchant processes their first transaction."
-                                },
-                                "isProrated": {
-                                  "type": "boolean",
-                                  "example": true,
-                                  "description": "Whether the first billing period is prorated."
-                                }
-                              }
-                            },
-                            "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                            "$ref": "#/components/schemas/ScheduledFees"
                           }
                         },
                         "description": "Fee configuration at the Service Provider product level."
@@ -6761,7 +6193,7 @@
                             "type": "string",
                             "maxLength": 25,
                             "example": "SMITHS STORE",
-                            "description": "The text that appears on the cardholder’s statement, overriding the default business name."
+                            "description": "Saved statement descriptor. A value takes effect only when soft descriptors are enabled for this MID."
                           },
                           "federalTaxId": {
                             "type": "string",
@@ -7064,7 +6496,7 @@
                             "type": "string",
                             "maxLength": 25,
                             "example": "SMITHS STORE",
-                            "description": "Overrides the descriptor that appears on the cardholder's statement."
+                            "description": "Saved statement descriptor. A value takes effect only when soft descriptors are enabled for this MID."
                           },
                           "federalTaxId": {
                             "type": "string",
@@ -7388,39 +6820,33 @@
           "Tokenization"
         ],
         "summary": "Convert a one-time token",
-        "description": "Converts a one-time token (OTT) produced by the web component into a permanent Jupico token that you can store and reuse for future charges, subscriptions, and installments.",
+        "description": "Convert an unused one-time card token in `paymentToken.data` to a stored card token for future charges, subscriptions, or installments. Obtain the customer's consent before storing the token.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {
-                  "paymentToken": {
-                    "type": "object",
-                    "description": "Paste the paymentToken from step 2.",
-                    "properties": {
-                      "data": {
-                        "type": "string",
-                        "example": "eyJ0eXBlIjoiY3JlZGl0Y2FyZCIsInJlQ2FwdGNoYVRva2VuIjoiMGNBRmNXZUE3V1haR2NaTVZHclBPc0xESjJxX2lHTlJuVlE2TndLa3U4bHlidHlycWVrN0hEcUVRNTNjYm85RTFiRW9uOGxIUkd2Rkk2eUZTUGFzcVA5bU9VRFFZRmVKM2pxbGVRdElpWmdaVzBrX0JfeXN1RFBpMFREam5BVjlwVFVTcmdLdGNKYWRSUDdZSnh0YkY3N2lMcmFHamJrZ0V2d2lQWDV6ZUpJVjl6dUJLcVo5VzlqOWFFOE9lTW5Tb0xzOWtGa3lsbVRPc0NvLVZVbWxKeGVJSkdZQ0VadUprSTZVOUtrckZkcUFZUUQ0U3F5b3J2eDhWMFAzS3RPaXo4ckFNaGsxTEpaNlJVMS1Kd08ySHpKM29DbVpiSDRIQVNoV25IZUdZb09OenRPRFdlUUdZeE1FRWE5aXhsZUVrbFhPVWRfQ1AxOTVSZ3gwWFpMOWlPYTBUc0NLbFMxQkEzNTVXcmtVYWd6eGVwYldWM2xxeU5xZ0lnU2JfSjZEWV9XWFhXa0NUSEdDZ28yaG5najJ4S3pYbVNrZ1VFWkdTWGFXWkplejJINFdzWmNVYjRkbEo1d3I2UEtPNEtDNlVwdWlhRDRRRGdTUnBxWXVVYlM4ZVp4aHR4MUJEUVhPNGRKUkhxaEQ0a3NvaXdjdjI3akRISzVhTFZvaC1DRlhtMnBLYXhmQ0laMzlSbjJsRHV3cTlCckNPQlNLTUdTU1FJWkRRMkNHRFhFWFJabUpOM1dTRFVzR0FaYlpwUm8ySjRkd0tzWGhleGNSOVI0YjJvcTlZekZycDJxYWgxUHhqcXIxSDVHYnRnTGhTRXZKdUNFMEdjaXpfX3Y1dEVuMzVKdnJKQXN3bTc0TTdmSkFTanRZaVlOWmQ2NGJLcnY4TnA1clpTelBSVjRzcDI4LXZLSHhLRjNaMEp0RzZWc2lBalF0TkpxVHlTOVVUOUNrTHVvUjBZUmxFZXJzV090MlU4ZUpxZUJtTndKZHFtWERwQUF0emRrTDd4Vk1CRWFLUXlFLXFQX0ZUZ3hibDBpdmdLXzBsRVQ0c1g4MDJfRTFIR0UtcVdaU3JFVUg2b2xGbF9WV2tiVFBFN0gxaWd1Qzk5WTJqZEdPU0E2VXJSRUIxcnliVThxcElJR2ZxM1FIcy1jU244Z0lybUhzbFFCSS1EVVF2djVhRGFoSTctMFhCaXllWDNEQWF5SC1rRDVMaTlQbXRSczBrMkFYQlBnRHJ5SWRRWUNTbzI5aFF3WUpSUklTd2o0TGt6dUF2QjVPTWlBNlc3ajB1OENPX0dWc1ZVV1dFR0pJYlk4V25TWWo2U2FaamRiQW9FWkpuajJqenJISEN5VDh2N3dhazh6d2xQZVFZVG83TzNXamxYdUlRR1Z1bFZjNkhXNkxuOVBwMFpxTHE5TGVVbzJ3UmFNTVA2Z04wNTA3YWVlY0k0QzV6bGhWZDZKZDBjWkpxUGNUWmQxUDBQclFCM1RyQ05mT3lrVGt6QzJlb05HYTdVZHVpdkhUODlOeHhkdU5yN3NzazBMejIyUnJFYWpsZWtkRVdlWkV5X0FwczBMNnZON1ZuRENPUTRxZHdQbTg3TjhxRzBoa0tMemVzMHEtVlBEVXpRd1hEdl9VSTRHMGdmMVc2NnZZZlp5aWIwSmdJeklIYmV5OTIwcDVHa1l3ci0yVG9GNFdXOHAydlh1V0QxT2MyYVJBMlY4M1dBRXJ5ZHVlaGNVUURsSlhOQjZXUjhBOFM0ZlJ6Y3NRUFpLSG5xd2Y1dVV0dFFPUUJJMWZfNndzaDYteEt1bkdqUU5QVEJzUHpHRE9BRlpjd3Y1NzlCUHlBZUo2VUlCTVhobDNnYkRZdjlMVlFicnZoTFdzelZlbWVwSkVxa2d2cHhLWGFWa1MwOHZHWjNncXB0X3V6N2ZfTU44emdrbkJsc0xzRkZ2X05oRkZGb29DcV9rY01hNl9yck1PQWhVR1ZRczlfWFNnWGhVeGdrN3R6QlczRjRqQmxLNldyRU1nLXp2RHVjNVRSTV9FSGtlWVVwTUZfZWF6ZWpJQ1M5MDc5STgtSk9qQTRsaHhXT0JfZF90SlBMcGlFaXh3UkJGc3BBWmlhUmFKR2tOUHJSZl9UZktGOUNyc1p2dHVleW5GUHZCcEtRUVo1eDFLbjd2LXRGbGRZSHFLc2lyUEFEQTNjQnBnXzF5RWlCREE0Z1I2R1J0QWhqM1pHTEhzU1ktOFZXX0NZVXFTa1gxQmJ3MlQyRlg0UDJNSDZfcEVuVngzNU5oQ0pBbUh4OGdmRUVIbUxrbXRPWTNCVHpqb3p1TTdRSF9tZFZQUTRvbld1eFZtWTRsUUtHZ3FyTFQtT05xeldWWm9lQ1pjVlRwSkZSanEtMjZzTDRiSUN2Z3oya05NSzBYbFVrMWg1cGZFSFRlMWd5UUxLZmx0bzdoeFdQWWhDck5nQnlYUHJETldLWDkyYVFyNFkzMU5ZUkdFMkg0ckNfZFdXbXZfT3EzMHAyVzdDWmJLZ2dYMXk3SkgxeXF2UGFmbl9BbXpNeUFyejZ1ZUZfX1MyM2tjRHloRGdSVEMwMk1paEpJbnBQZXgwMThka1JtZGZuQS0zMXVJLTlNeC1aQkVVSS1mTWhFTi0wNTZ5OFhNSkJqY0d3Yi1zN0k0ZVMteG9DTmhVbm5oLVJFVmp4T0JXUmM1bmgtOU10MnJjVlY0dHRwWl94TTl6Qk9XWGRiVXYtN0ZsYzRnUUNBYmhHc2JGTlg2ZFMyc2R4RDdQZW5rQ25hM25INDVuTEdFZ25TYmJSOWdaT3VyczgxRFZnUV9nbkdwZGxsQUp4dW51djFMM3FtRUlWeEx3XzMxTmRaUUsyLXV2YzNXV05PTnRLeTR1MUY5TDFjUzVLRUtlaVZpbjBNS0Q5cVB5cjJMSTE1eU94dUZuVHY1YXJrM3FSczJFaUx4T0NVRHVEREluaUZxNHZTQ2dJWXFRNTZRUENHRGNMVW1FZmFBQnpHeG1rLTNQUjJubHpreENIeEVvQWlqSG82Q011aTZSOENxQWhjdEhSQUJDTk9wZEM1eVRmTGFjbjVTM2FSZml2WVVNbTRaWmk1MWc5dmZfa19ILUF1YzRSVnZUREh6eTRyX2dTcnBCYy1UMEF2cndkRTYzc2xKMGZfZ0g1ZFM4Mm1kT3I0NkM0IiwidG9rZW4iOnsicHJvdmlkZXIiOiJ2Z3MiLCJ0b2tlbiI6ImUyODc4ODEwLTMxMjItNDgzMy1hNTI2LTFkOTg1MjhkMDhkYiIsInRva2VuU2Vzc2lvbklkIjoiOTAwYmE5ZGEtMWJiYi00YTMzLWE3NDQtMjdiMWQ0Zjc5NDA5IiwiY3Z2IjoiMTIzIiwicHVibGljS2V5IjoiMGVjNzdmYmItNTVlNC00ZTljLTg1ZDUtNDRjMjE5MTNmYzYxIn19",
-                        "description": "The one-time token string returned by the web component."
-                      }
-                    },
-                    "required": [
-                      "data"
-                    ]
-                  }
-                },
                 "required": [
                   "paymentToken"
-                ]
+                ],
+                "properties": {
+                  "paymentToken": {
+                    "$ref": "#/components/schemas/OneTimeToken"
+                  }
+                }
+              },
+              "example": {
+                "paymentToken": {
+                  "data": "<one-time token>"
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Convert to permanent successfully."
+            "$ref": "#/components/responses/convertToPermanent"
           },
           "400": {
             "description": "Bad Request. Invalid input."
@@ -7440,7 +6866,7 @@
           "Tokenization"
         ],
         "summary": "Tokenize raw card data",
-        "description": "Securely tokenize raw credit card information. The resulting token can be used in place of raw card data in future transactions, improving security and simplifying PCI compliance.",
+        "description": "Exchange card details for a token. Check `data.paymentToken` in the response to see whether you received a one-time or stored card token. Use a [Raw tokenization key](/api-reference/authentication#manage-api-keys-in-backoffice) on this host. Card tokenization must be enabled for your product and submerchant. Use separate Standard credentials for subsequent payments.",
         "operationId": "ccRawTokenize",
         "servers": [
           {
@@ -7868,7 +7294,7 @@
           "Card Transactions"
         ],
         "summary": "Check a billing address (AVS Only)",
-        "description": "Checks the customer's billing address with the card issuer, using the Address Verification System (AVS), before you charge the card. The check runs for $0: the customer isn't charged and no funds are held. The response always returns `amount: 0`.\n\nThe check works with every card processor.\n\n- **Send the postal code.** Always include `billing.zipCode`. Without it, the address can't be checked.\n- **Reuse the token.** The check doesn't consume a one-time payment token. Send the same `paymentToken` on the sale that follows.\n- **No wallet tokens.** Apple Pay and Google Pay tokens aren't accepted.\n\nA failed check returns HTTP 200 with `success: false` and code `tx_cc_invalid_avs`.",
+        "description": "Checks the customer's billing address with the card issuer, using the Address Verification System (AVS), before you charge the card. The check runs for $0: the customer isn't charged and no funds are held. The response always returns `amount: 0`.\n\nConfirm AVS support for your account before making this check part of your checkout.\n\n- **Send the postal code.** Always include `billing.zipCode`. Without it, the address can't be checked.\n- **Reuse the token.** The check doesn't consume a one-time payment token. Send the same `paymentToken` on the sale that follows.\n- **No wallet tokens.** Apple Pay and Google Pay tokens aren't accepted.\n\nA failed check returns HTTP 200 with `success: false` and code `tx_cc_invalid_avs`.",
         "operationId": "ccAvs",
         "requestBody": {
           "$ref": "#/components/requestBodies/ccAvs"
@@ -8029,7 +7455,7 @@
           "eCheck Transactions"
         ],
         "summary": "Refund an eCheck transaction",
-        "description": "Returns funds to the customer's bank account for a previously settled eCheck debit. Use refunds for returns, cancellations, or to resolve disputes.",
+        "description": "Refund a settled eCheck debit using the original transactionId. Omit `amount`. Including it returns HTTP `400`. The refund uses the original payment amount. See [eCheck refund validation](/api-reference/field-validation-rules).",
         "operationId": "eCheckRefund",
         "requestBody": {
           "$ref": "#/components/requestBodies/eCheckRefund"
@@ -9818,13 +9244,13 @@
                   },
                   "date": {
                     "type": "string",
-                    "example": "2023-12-10T20:02:20.454Z",
-                    "description": "The invoice date."
+                    "example": "2027-12-10T20:02:20.454Z",
+                    "description": "Issue date and time. Replace the sample timestamp."
                   },
                   "dueDate": {
                     "type": "string",
-                    "example": "2023-12-10T20:02:20.454Z",
-                    "description": "The invoice dueDate."
+                    "example": "2027-12-10T20:02:20.454Z",
+                    "description": "Payment due date and time. Use a current or future due date. For payment due on receipt, use the issue timestamp."
                   },
                   "paymentTerm": {
                     "type": "string",
@@ -9846,19 +9272,18 @@
                   "paymentTerm"
                 ]
               },
-              "example": {
-                "simulatorExample": {
-                  "summary": "Simulator example",
+              "examples": {
+                "dueUponReceipt": {
+                  "summary": "Due upon receipt",
                   "value": {
-                    "customerId": "65f7ee397a4bb65ed744b6f4",
-                    "date": "2023-12-10T20:02:20.454Z",
-                    "dueDate": "2023-12-10T20:02:20.454Z",
+                    "customerId": "<customer-id>",
+                    "date": "2027-12-10T20:02:20.454Z",
+                    "dueDate": "2027-12-10T20:02:20.454Z",
                     "paymentTerm": "Due Upon Receipt",
-                    "subMerchantId": "tpf-sim-beauty",
-                    "description": "desc",
+                    "subMerchantId": "jpt-sim-md-1",
                     "items": [
                       {
-                        "description": "hamburguer",
+                        "description": "Test item",
                         "quantity": 1,
                         "amount": 10,
                         "taxRate": 10
@@ -9885,9 +9310,9 @@
                       "flow": {
                         "type": "redirect",
                         "redirect": {
-                          "successUrl": "http://local-payments-platform.jupiterhq.com/v1/paymentlinks/successUrl",
-                          "cancelUrl": "http://local-payments-platform.jupiterhq.com/v1/paymentlinks/cancelUrl",
-                          "backUrl": "http://local-payments-platform.jupiterhq.com/v1/paymentlinks/backUrl"
+                          "successUrl": "https://example.com/invoices/success",
+                          "cancelUrl": "https://example.com/invoices/cancel",
+                          "backUrl": "https://example.com/invoices/back"
                         }
                       },
                       "functions": {
@@ -9919,81 +9344,8 @@
                         "browserInfo": "browser"
                       }
                     }
-                  }
-                },
-                "CybersourceExample": {
-                  "summary": "Cybersource example",
-                  "value": {
-                    "customerId": "65f7ee397a4bb65ed744b6f4",
-                    "date": "2023-12-10T20:02:20.454Z",
-                    "dueDate": "2023-12-10T20:02:20.454Z",
-                    "paymentTerm": "Due Upon Receipt",
-                    "subMerchantId": "tpf-sim-beauty",
-                    "description": "desc",
-                    "items": [
-                      {
-                        "description": "hamburguer",
-                        "quantity": 1,
-                        "amount": 10,
-                        "taxRate": 10
-                      }
-                    ],
-                    "totalAmount": 11,
-                    "hostedSession": {
-                      "enabled": true,
-                      "paymentMethods": {
-                        "defaultMethod": "creditCard",
-                        "creditCard": {
-                          "enabled": true
-                        },
-                        "eCheck": {
-                          "enabled": false
-                        },
-                        "applePay": {
-                          "enabled": false
-                        },
-                        "googlePay": {
-                          "enabled": false
-                        }
-                      },
-                      "flow": {
-                        "type": "redirect",
-                        "redirect": {
-                          "successUrl": "http://local-payments-platform.jupiterhq.com/v1/paymentlinks/successUrl",
-                          "cancelUrl": "http://local-payments-platform.jupiterhq.com/v1/paymentlinks/cancelUrl",
-                          "backUrl": "http://local-payments-platform.jupiterhq.com/v1/paymentlinks/backUrl"
-                        }
-                      },
-                      "functions": {
-                        "collectBillingAddress": {
-                          "enabled": false
-                        },
-                        "collectShippingAddress": {
-                          "enabled": false
-                        },
-                        "collectPhoneNumber": {
-                          "enabled": false
-                        },
-                        "callToAction": {
-                          "enabled": true,
-                          "label": "Pay",
-                          "note": "more"
-                        },
-                        "notes": {
-                          "enabled": true
-                        },
-                        "collectEmail": {
-                          "enabled": true,
-                          "updateCustomer": true
-                        }
-                      },
-                      "constraints": {
-                        "timeLimit": 30,
-                        "geoLocation": "location",
-                        "browserInfo": "browser"
-                      }
-                    }
-                  }
+                  },
+                  "description": "Use a customer belonging to this submerchant. Set both dates to the issue date and replace the redirect URLs before sending."
                 }
               }
             }
@@ -10128,13 +9480,13 @@
                   },
                   "date": {
                     "type": "string",
-                    "example": "2023-12-10T20:02:20.454Z",
-                    "description": "The invoice date."
+                    "example": "2027-12-10T20:02:20.454Z",
+                    "description": "Issue date and time. Replace the sample timestamp."
                   },
                   "dueDate": {
                     "type": "string",
-                    "example": "2023-12-10T20:02:20.454Z",
-                    "description": "The invoice dueDate."
+                    "example": "2027-12-10T20:02:20.454Z",
+                    "description": "Payment due date and time. Use a current or future due date. For payment due on receipt, use the issue timestamp."
                   },
                   "paymentTerm": {
                     "type": "string",
@@ -10893,7 +10245,6 @@
                         "pricingModel": {
                           "type": "perUsageQuantity",
                           "perUsageQuantity": {
-                            "unit": "device",
                             "unitPrice": 10
                           }
                         },
@@ -11682,7 +11033,7 @@
           "Subscriptions"
         ],
         "summary": "Create a subscription",
-        "description": "Subscribes a customer to one or more plan schedules, billed against a stored payment token. Billing runs automatically at each schedule's frequency.",
+        "description": "Enroll one customer in an active plan with a permanent Jupico payment token. Use an existing customer and a plan for the same submerchant. See [subscription setup](/docs/hosted/subscriptions#enroll-a-customer-through-the-api) for pricing selections and eCheck authorization.",
         "requestBody": {
           "required": true,
           "content": {
@@ -11705,31 +11056,46 @@
                   },
                   "paymentToken": {
                     "type": "object",
-                    "description": "The customer's token associated with the subscription.",
+                    "description": "Use a permanent Jupico payment token. Omit the CVV.",
                     "properties": {
                       "type": {
                         "type": "string",
-                        "description": "Type of token supplied."
+                        "description": "Type of token supplied.",
+                        "enum": [
+                          "creditcard",
+                          "echeck"
+                        ]
                       },
                       "token": {
                         "type": "object",
                         "properties": {
                           "token": {
                             "type": "string",
-                            "description": "The token of the subscription."
+                            "description": "Permanent token for the payment method the customer agreed to use."
                           },
                           "provider": {
                             "type": "string",
-                            "description": "The provider of the subscription."
+                            "description": "Provider of the reusable payment token.",
+                            "enum": [
+                              "jupico"
+                            ]
                           }
                         },
-                        "description": "Token payload returned by tokenization."
+                        "description": "Token payload returned by tokenization.",
+                        "required": [
+                          "provider",
+                          "token"
+                        ]
                       }
-                    }
+                    },
+                    "required": [
+                      "type",
+                      "token"
+                    ]
                   },
                   "schedules": {
                     "type": "array",
-                    "description": "Array containing schedules pricing models params when needed.",
+                    "description": "Include schedule selections when any pricing model is other than free or flat. Use the schedule IDs from the active plan.",
                     "items": {
                       "type": "object",
                       "properties": {
@@ -11740,7 +11106,7 @@
                         },
                         "pricingModel": {
                           "type": "object",
-                          "description": "Pricing models params. Depending of schedule pricing model you must provide corresponding params.",
+                          "description": "Supply the tier, modules, or quantity required by this schedule’s pricing model.",
                           "properties": {
                             "qty": {
                               "type": "number",
@@ -11753,25 +11119,82 @@
                               "description": "ID of the tier selected for this subscription."
                             },
                             "selectedModules": {
-                              "type": "string",
+                              "type": "array",
                               "example": [
-                                "c23b205a-244b-4962-9337-a5b68f1c874f",
-                                "c23b205a-244b-4962-9337-a5b68f1c874e"
+                                {
+                                  "moduleId": "c23b205a-244b-4962-9337-a5b68f1c874f"
+                                },
+                                {
+                                  "moduleId": "c23b205a-244b-4962-9337-a5b68f1c874e"
+                                }
                               ],
-                              "description": "IDs of the modules selected for this subscription."
+                              "description": "For perModule pricing, include one object per selected module.",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "moduleId": {
+                                    "type": "string",
+                                    "description": "Module ID from this schedule."
+                                  }
+                                },
+                                "required": [
+                                  "moduleId"
+                                ]
+                              }
                             }
                           }
                         }
                       }
                     }
+                  },
+                  "transactionParams": {
+                    "type": "object",
+                    "properties": {
+                      "eCheck": {
+                        "type": "object",
+                        "properties": {
+                          "authorizationType": {
+                            "type": "string",
+                            "description": "ACH authorization type for this subscription.",
+                            "enum": [
+                              "web",
+                              "ppd"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "authorizationType"
+                        ],
+                        "description": "Required for eCheck. Omit this object for a card subscription."
+                      }
+                    },
+                    "description": "For an eCheck subscription, include eCheck.authorizationType."
                   }
                 },
                 "required": [
                   "subMerchantId",
                   "planId",
                   "customerId",
-                  "token"
+                  "paymentToken"
                 ]
+              },
+              "examples": {
+                "flatRateCard": {
+                  "summary": "Flat-rate plan with a saved card",
+                  "description": "Replace the plan ID, customer ID, and permanent token before sending.",
+                  "value": {
+                    "subMerchantId": "jpt-sim-md-1",
+                    "planId": "<active-plan-id>",
+                    "customerId": "<customer-id>",
+                    "paymentToken": {
+                      "type": "creditcard",
+                      "token": {
+                        "provider": "jupico",
+                        "token": "<permanent-card-token>"
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -12058,7 +11481,7 @@
                       "startDate": {
                         "type": "string",
                         "description": "Optional first installment date in YYYY-MM-DD format. If omitted or today, first payment is charged immediately.",
-                        "example": "2026-02-10"
+                        "example": "2027-02-10"
                       },
                       "frequency": {
                         "type": "string",
@@ -12494,6 +11917,31 @@
                     "type": "string",
                     "example": "test",
                     "description": "Example metadata filter. Filter on any metadata key as `metadata.<key>`."
+                  },
+                  "sort": {
+                    "type": "string",
+                    "example": "-createdAt",
+                    "description": "Comma-separated fields. Prefix a field with a minus sign for descending order."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "example": 10,
+                    "description": "Maximum records to return."
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "example": 0,
+                    "description": "Records to skip."
+                  },
+                  "status": {
+                    "example": "succeeded",
+                    "description": "Transaction status filter. See [Query capabilities](/api-reference/query-capabilities)."
+                  },
+                  "amount": {
+                    "example": {
+                      "$gte": 100
+                    },
+                    "description": "Amount filter. For example, use $gte to include amounts at or above the specified value."
                   }
                 }
               }
@@ -13366,18 +12814,7 @@
             "description": "The amount to charge."
           },
           "paymentToken": {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "Type of token supplied."
-              },
-              "token": {
-                "type": "object",
-                "description": "Token payload returned by tokenization."
-              }
-            },
-            "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+            "$ref": "#/components/schemas/CardPaymentToken"
           },
           "cardHolderInitiated": {
             "type": "boolean",
@@ -13495,10 +12932,20 @@
                 "type": "string",
                 "maxLength": 25,
                 "example": "test",
-                "description": "The text that appears on the cardholder's statement, overriding the default business name."
+                "description": "Requested statement text. The MID must have soft descriptors enabled."
               }
             },
-            "description": "Overrides the descriptor that appears on the cardholder's statement."
+            "description": "Request a soft descriptor for an enabled MID. If you omit it, Jupico uses the saved descriptor when available. When disabled, the processor uses the business name on file. See [statement descriptors](/docs/payments/card-transactions#statement-descriptors)."
+          },
+          "invoiceNumber": {
+            "type": "string",
+            "description": "Invoice number for this sale.",
+            "maxLength": 100
+          },
+          "poNumber": {
+            "type": "string",
+            "description": "Purchase order number for this sale.",
+            "maxLength": 25
           }
         },
         "required": [
@@ -13520,18 +12967,7 @@
             "description": "The amount to authorize."
           },
           "paymentToken": {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "Type of token supplied."
-              },
-              "token": {
-                "type": "object",
-                "description": "Token payload returned by tokenization."
-              }
-            },
-            "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+            "$ref": "#/components/schemas/CardPaymentToken"
           },
           "cardHolderInitiated": {
             "type": "boolean",
@@ -13639,10 +13075,10 @@
                 "type": "string",
                 "maxLength": 25,
                 "example": "test",
-                "description": "The text that appears on the cardholder's statement, overriding the default business name."
+                "description": "Requested statement text. The MID must have soft descriptors enabled."
               }
             },
-            "description": "Overrides the descriptor that appears on the cardholder's statement."
+            "description": "Request a soft descriptor for an enabled MID. If you omit it, Jupico uses the saved descriptor when available. When disabled, the processor uses the business name on file. See [statement descriptors](/docs/payments/card-transactions#statement-descriptors)."
           }
         },
         "required": [
@@ -13661,18 +13097,7 @@
             "description": "Unique identifier of the submerchant."
           },
           "paymentToken": {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "Type of token supplied."
-              },
-              "token": {
-                "type": "object",
-                "description": "Token payload returned by tokenization."
-              }
-            },
-            "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+            "$ref": "#/components/schemas/CardPaymentToken"
           },
           "billing": {
             "type": "object",
@@ -13710,7 +13135,10 @@
                 "description": "Phone number of the payer."
               }
             },
-            "description": "Billing address to check against the address the card issuer has on file. Required. Send at least `zipCode`: without the postal code, the address can't be checked."
+            "description": "Billing address to check against the address the card issuer has on file. Required. Send at least `zipCode`: without the postal code, the address can't be checked.",
+            "required": [
+              "zipCode"
+            ]
           },
           "cardHolderInitiated": {
             "type": "boolean",
@@ -13777,10 +13205,10 @@
                 "type": "string",
                 "maxLength": 25,
                 "example": "test",
-                "description": "The text that appears on the cardholder's statement, overriding the default business name."
+                "description": "Statement text for a MID with soft descriptors enabled."
               }
             },
-            "description": "Overrides the descriptor that appears on the cardholder's statement."
+            "description": "The original transaction determines the statement descriptor. Confirm support before sending an override."
           }
         },
         "required": [
@@ -13841,18 +13269,7 @@
             "description": "The amount of the original transaction."
           },
           "paymentToken": {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "Type of token supplied."
-              },
-              "token": {
-                "type": "object",
-                "description": "Token payload returned by tokenization."
-              }
-            },
-            "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+            "$ref": "#/components/schemas/CardPaymentToken"
           },
           "description": {
             "type": "string",
@@ -13899,10 +13316,10 @@
               "name": {
                 "type": "string",
                 "example": "SMITHS STORE",
-                "description": "The text that appears on the cardholder's statement for this void. Allowed characters: letters, digits, space and `- _ ' . , @ & : # % ( )`. Shown with the `JUP*` prefix and cut to 25 characters in total. When omitted, the descriptor of the original transaction is used."
+                "description": "Statement text for a MID with soft descriptors enabled."
               }
             },
-            "description": "Overrides the descriptor that appears on the cardholder's statement. Send it as an object, not a string."
+            "description": "Leave this field out of void requests. The original transaction determines the statement descriptor."
           }
         },
         "required": [
@@ -13922,18 +13339,26 @@
             "description": "The amount to debit."
           },
           "paymentToken": {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "Type of token supplied."
+            "description": "Use the one-time token from the [bank account form](/docs/payments/ach-echeck) or a stored token from [bank account tokenization](/docs/payments/bank-account/tokenization).",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StoredBankToken"
               },
-              "token": {
+              {
+                "title": "Bank account form token",
                 "type": "object",
-                "description": "Token payload returned by tokenization."
+                "required": [
+                  "data"
+                ],
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "description": "Send the oneTimeToken from the bank account form unchanged.",
+                    "example": "<bank-form-token>"
+                  }
+                }
               }
-            },
-            "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+            ]
           },
           "description": {
             "type": "string",
@@ -14119,18 +13544,7 @@
             "description": "The amount to credit."
           },
           "paymentToken": {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "Type of token supplied."
-              },
-              "token": {
-                "type": "object",
-                "description": "Token payload returned by tokenization."
-              }
-            },
-            "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+            "$ref": "#/components/schemas/StoredBankToken"
           },
           "description": {
             "type": "string",
@@ -14249,10 +13663,6 @@
             "type": "string",
             "description": "Identifier of the settled transaction to refund."
           },
-          "amount": {
-            "type": "number",
-            "description": "The amount to refund."
-          },
           "description": {
             "type": "string",
             "description": "Free-text description."
@@ -14275,7 +13685,6 @@
         },
         "required": [
           "subMerchantId",
-          "amount",
           "transactionId"
         ]
       },
@@ -14317,18 +13726,7 @@
             "description": "The amount of the original transaction."
           },
           "paymentToken": {
-            "type": "object",
-            "properties": {
-              "type": {
-                "type": "string",
-                "description": "Type of token supplied."
-              },
-              "token": {
-                "type": "object",
-                "description": "Token payload returned by tokenization."
-              }
-            },
-            "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+            "$ref": "#/components/schemas/StoredBankToken"
           },
           "description": {
             "type": "string",
@@ -14818,7 +14216,7 @@
           },
           "Cvv": {
             "type": "string",
-            "description": "Card verification value (CVV/CVC)"
+            "description": "Optional card verification value for this tokenization request."
           },
           "ExpirationDate": {
             "type": "object",
@@ -14845,7 +14243,6 @@
           "subMerchantId",
           "CardHolderName",
           "CreditCardNumber",
-          "Cvv",
           "ExpirationDate"
         ]
       },
@@ -14987,6 +14384,321 @@
           "accountNumber",
           "routingNumber"
         ]
+      },
+      "ScheduledFees": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "period": {
+              "type": "string",
+              "example": "monthly",
+              "enum": [
+                "today",
+                "yesterday",
+                "last-7-days",
+                "this-month",
+                "this-year",
+                "last-6-months",
+                "one-time",
+                "daily",
+                "weekly",
+                "monthly",
+                "quarterly",
+                "per-semester",
+                "annually"
+              ],
+              "description": "Billing period. Several scheduled fees may use the same period."
+            },
+            "fixed": {
+              "type": "number",
+              "example": 3,
+              "description": "Fixed fee amount charged each time this event occurs."
+            },
+            "since": {
+              "type": "string",
+              "format": "date-time",
+              "example": "2027-01-01T00:00:00.000Z",
+              "description": "Start of the window during which this fee applies (ISO 8601)."
+            },
+            "until": {
+              "type": "string",
+              "format": "date-time",
+              "example": "2027-12-31T23:59:59.000Z",
+              "description": "End of the window during which this fee applies (ISO 8601)."
+            },
+            "status": {
+              "type": "string",
+              "example": "enabled",
+              "description": "Whether this recurring fee is currently active."
+            },
+            "isTriggerFirstTx": {
+              "type": "boolean",
+              "example": false,
+              "description": "When true, the recurring fee starts only after the merchant processes their first transaction."
+            },
+            "isProrated": {
+              "type": "boolean",
+              "example": true,
+              "description": "When true, the first prorated period includes the day of the charge."
+            },
+            "feeScheduleId": {
+              "type": "string",
+              "description": "Unique within this list. Jupico assigns a UUID when you omit the ID and returns it with the fee.",
+              "format": "uuid",
+              "example": "3f1c2a9e-8b7d-4c5e-9a61-2d4f8e0b7c13"
+            },
+            "description": {
+              "type": "string",
+              "description": "Optional label to distinguish fees with the same period.",
+              "maxLength": 100,
+              "nullable": true,
+              "example": "Reporting"
+            }
+          }
+        },
+        "description": "Each entry is billed separately. Periods can repeat. Keep each returned feeScheduleId when you update an existing fee.",
+        "example": [
+          {
+            "feeScheduleId": "3f1c2a9e-8b7d-4c5e-9a61-2d4f8e0b7c13",
+            "period": "monthly",
+            "fixed": 25,
+            "status": "enabled",
+            "description": "Platform subscription"
+          },
+          {
+            "feeScheduleId": "c23b205a-244b-4962-9337-a5b68f1c874e",
+            "period": "monthly",
+            "fixed": 3,
+            "status": "enabled",
+            "description": "Reporting"
+          }
+        ]
+      },
+      "OneTimeToken": {
+        "title": "One-time token",
+        "type": "object",
+        "description": "A one-time card token from the card form or raw card tokenization. Use it for one payment or convert it before use.",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "string",
+            "description": "The one-time token. Send it as received, without changing or decoding it.",
+            "example": "<one-time token>"
+          }
+        }
+      },
+      "StoredCardToken": {
+        "title": "Stored card token",
+        "type": "object",
+        "description": "A stored card token that you saved from an earlier response.",
+        "required": [
+          "type",
+          "token"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "creditcard"
+            ],
+            "description": "Payment method type. Always `creditcard`."
+          },
+          "token": {
+            "type": "object",
+            "required": [
+              "provider",
+              "token"
+            ],
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "jupico"
+                ],
+                "description": "Token provider. Always `jupico`."
+              },
+              "token": {
+                "type": "string",
+                "description": "Stored card token.",
+                "example": "5dd19881-b437-42b0-9c9b-7773ebb598eb"
+              }
+            }
+          }
+        }
+      },
+      "StoredBankToken": {
+        "title": "Stored bank token",
+        "type": "object",
+        "description": "A stored bank account token from bank account tokenization.",
+        "required": [
+          "type",
+          "token"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "echeck"
+            ],
+            "description": "Payment method type. Always `echeck`."
+          },
+          "token": {
+            "type": "object",
+            "required": [
+              "provider",
+              "token"
+            ],
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "jupico"
+                ],
+                "description": "Token provider. Always `jupico`."
+              },
+              "token": {
+                "type": "string",
+                "description": "Stored bank account token.",
+                "example": "8b728fb4-976c-43c1-8402-04c23ac18861"
+              }
+            }
+          }
+        }
+      },
+      "CardPaymentToken": {
+        "title": "Card payment token",
+        "description": "Send a one-time card token or a stored card token.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OneTimeToken"
+          },
+          {
+            "$ref": "#/components/schemas/StoredCardToken"
+          }
+        ]
+      },
+      "CardTokenDetails": {
+        "title": "Card token details",
+        "type": "object",
+        "description": "The stored card token and the card's non-sensitive details.",
+        "required": [
+          "provider",
+          "token"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "jupico"
+            ],
+            "description": "Token provider. Always `jupico`."
+          },
+          "token": {
+            "type": "string",
+            "description": "Reusable card token. Save it only with the customer's consent.",
+            "example": "5dd19881-b437-42b0-9c9b-7773ebb598eb"
+          },
+          "cardHolderName": {
+            "type": "string",
+            "description": "Name of the cardholder."
+          },
+          "cardLogo": {
+            "type": "string",
+            "description": "Card brand, such as `Visa`."
+          },
+          "last4Digits": {
+            "type": "string",
+            "description": "Last 4 digits of the card number."
+          },
+          "expirationMonth": {
+            "type": "string",
+            "description": "Two-digit expiration month (01-12)."
+          },
+          "expirationYear": {
+            "type": "string",
+            "description": "Two-digit expiration year."
+          }
+        }
+      },
+      "BankTokenDetails": {
+        "title": "Bank token details",
+        "type": "object",
+        "description": "The stored bank account token and the account's non-sensitive details.",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "jupico"
+            ],
+            "description": "Token provider. Always `jupico`."
+          },
+          "token": {
+            "type": "string",
+            "description": "Reusable bank account token. Save it only with the customer's consent.",
+            "example": "8b728fb4-976c-43c1-8402-04c23ac18861"
+          },
+          "accountType": {
+            "type": "string",
+            "enum": [
+              "checking",
+              "savings"
+            ],
+            "description": "Bank account type."
+          },
+          "accountHolderName": {
+            "type": "string",
+            "description": "Name on the bank account."
+          },
+          "accountLast4Digits": {
+            "type": "string",
+            "description": "Last 4 digits of the bank account number."
+          },
+          "routingLast4Digits": {
+            "type": "string",
+            "description": "Last 4 digits of the routing number."
+          }
+        }
+      },
+      "StoredCardTokenDetails": {
+        "title": "Stored card token",
+        "type": "object",
+        "description": "The stored card token, with the card's non-sensitive details.",
+        "required": [
+          "type",
+          "token"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "creditcard"
+            ],
+            "description": "Payment method type. Always `creditcard`."
+          },
+          "token": {
+            "$ref": "#/components/schemas/CardTokenDetails"
+          }
+        }
+      },
+      "StoredBankTokenDetails": {
+        "title": "Stored bank token",
+        "type": "object",
+        "description": "The stored bank account token, with the account's non-sensitive details.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "echeck"
+            ],
+            "description": "Payment method type. Always `echeck`."
+          },
+          "token": {
+            "$ref": "#/components/schemas/BankTokenDetails"
+          }
+        }
       }
     },
     "requestBodies": {
@@ -15023,7 +14735,7 @@
         }
       },
       "ccSale": {
-        "description": "API support various types of use. Required fields are defined by the most basic call. For other uses be sure to send the required information defined in the schema and examples.",
+        "description": "Send a one-time token in `paymentToken.data` or a stored card token in `paymentToken.token` with `paymentToken.type` set to `creditcard`. For [decrypted wallet payments](/docs/payments/wallets#send-a-decrypted-wallet-payment), contact Jupico to confirm processor support and setup.",
         "required": true,
         "content": {
           "application/json": {
@@ -15033,6 +14745,9 @@
             "examples": {
               "saleMostBasicCall": {
                 "$ref": "#/components/examples/ccSaleMostBasicCall"
+              },
+              "ccSaleOneTimeToken": {
+                "$ref": "#/components/examples/ccSaleOneTimeToken"
               },
               "ccSaleCommercialLevel2": {
                 "$ref": "#/components/examples/ccSaleCommercialLevel2"
@@ -15048,7 +14763,7 @@
         }
       },
       "ccAuth": {
-        "description": "API support various types of use. Required fields are defined by the most basic call. For other uses be sure to send the required information defined in the schema and examples.",
+        "description": "Send a one-time token in `paymentToken.data` or a stored card token in `paymentToken.token` with `paymentToken.type` set to `creditcard`. For [decrypted wallet payments](/docs/payments/wallets#send-a-decrypted-wallet-payment), contact Jupico to confirm processor support and setup.",
         "required": true,
         "content": {
           "application/json": {
@@ -15152,7 +14867,7 @@
         }
       },
       "eCheckSale": {
-        "description": "API support various types of use. Required fields are defined by the most basic call. For other uses be sure to send the required information defined in the schema and examples.",
+        "description": "Choose the token format that matches how you collected the bank details.",
         "required": true,
         "content": {
           "application/json": {
@@ -15162,6 +14877,16 @@
             "examples": {
               "eCheckSale": {
                 "$ref": "#/components/examples/eCheckSale"
+              },
+              "bankForm": {
+                "summary": "Bank account form",
+                "value": {
+                  "subMerchantId": "jpt-sim-md-1",
+                  "amount": 40,
+                  "paymentToken": {
+                    "data": "<bank-form-token>"
+                  }
+                }
               }
             }
           }
@@ -15248,7 +14973,7 @@
         }
       },
       "ccRawTokenize": {
-        "description": "Tokenize raw credit card data. Submit card details to receive a secure token for future transactions.",
+        "description": "Use a Raw tokenization key for this request.",
         "required": true,
         "content": {
           "application/json": {
@@ -16110,9 +15835,7 @@
                               "description": "Event-based fees, one entry per transaction event type."
                             },
                             "perPeriod": {
-                              "type": "array",
-                              "items": {},
-                              "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                              "$ref": "#/components/schemas/ScheduledFees"
                             }
                           },
                           "description": "Fee configuration at the platform level."
@@ -16371,9 +16094,7 @@
                               "description": "Event-based fees, one entry per transaction event type."
                             },
                             "perPeriod": {
-                              "type": "array",
-                              "items": {},
-                              "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                              "$ref": "#/components/schemas/ScheduledFees"
                             }
                           },
                           "description": "Fee configuration at the Service Provider product level."
@@ -17010,9 +16731,7 @@
                               "description": "Event-based fees, one entry per transaction event type."
                             },
                             "perPeriod": {
-                              "type": "array",
-                              "items": {},
-                              "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                              "$ref": "#/components/schemas/ScheduledFees"
                             }
                           },
                           "description": "Fee configuration at the platform level."
@@ -17308,9 +17027,7 @@
                               "description": "Event-based fees, one entry per transaction event type."
                             },
                             "perPeriod": {
-                              "type": "array",
-                              "items": {},
-                              "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                              "$ref": "#/components/schemas/ScheduledFees"
                             }
                           },
                           "description": "Fee configuration at the Service Provider product level."
@@ -18089,6 +17806,9 @@
                                 }
                               },
                               "description": "Event-based fees, one entry per transaction event type."
+                            },
+                            "perPeriod": {
+                              "$ref": "#/components/schemas/ScheduledFees"
                             }
                           },
                           "description": "Fee configuration at the platform level."
@@ -18345,6 +18065,9 @@
                                 }
                               },
                               "description": "Event-based fees, one entry per transaction event type."
+                            },
+                            "perPeriod": {
+                              "$ref": "#/components/schemas/ScheduledFees"
                             }
                           },
                           "description": "Fee configuration at the Service Provider product level."
@@ -19047,8 +18770,7 @@
                               "description": "Event-based fees, one entry per transaction event type."
                             },
                             "perPeriod": {
-                              "type": "array",
-                              "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                              "$ref": "#/components/schemas/ScheduledFees"
                             },
                             "items": {
                               "description": "Fee entries."
@@ -19347,9 +19069,7 @@
                               "description": "Event-based fees, one entry per transaction event type."
                             },
                             "perPeriod": {
-                              "type": "array",
-                              "items": {},
-                              "description": "Recurring fees charged on a fixed schedule, such as monthly service fees."
+                              "$ref": "#/components/schemas/ScheduledFees"
                             }
                           },
                           "description": "Fee configuration at the Service Provider product level."
@@ -19767,56 +19487,7 @@
                       "description": "Verification results returned by the issuer."
                     },
                     "paymentToken": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "description": "Type of token supplied."
-                        },
-                        "token": {
-                          "type": "object",
-                          "properties": {
-                            "provider": {
-                              "type": "string",
-                              "description": "Payment provider that issued the token (for example, `jupico`)."
-                            },
-                            "token": {
-                              "type": "string",
-                              "description": "The token value."
-                            },
-                            "cardHolderName": {
-                              "type": "string",
-                              "description": "Name of the cardholder."
-                            },
-                            "expirationMonth": {
-                              "type": "string",
-                              "description": "Two-digit expiration month (01-12)."
-                            },
-                            "expirationYear": {
-                              "type": "string",
-                              "description": "Two-digit expiration year."
-                            },
-                            "logo": {
-                              "type": "string",
-                              "description": "Card brand logo identifier."
-                            },
-                            "cardLogo": {
-                              "type": "string",
-                              "description": "Card brand logo identifier."
-                            },
-                            "last4Digits": {
-                              "type": "string",
-                              "description": "Last 4 digits of the card number."
-                            },
-                            "truncatedCardNumber": {
-                              "type": "string",
-                              "description": "Masked card number."
-                            }
-                          },
-                          "description": "Token payload returned by tokenization."
-                        }
-                      },
-                      "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+                      "$ref": "#/components/schemas/StoredCardTokenDetails"
                     }
                   },
                   "description": "The response payload."
@@ -20321,56 +19992,7 @@
                       "description": "Verification results returned by the issuer."
                     },
                     "paymentToken": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "description": "Type of token supplied."
-                        },
-                        "token": {
-                          "type": "object",
-                          "properties": {
-                            "provider": {
-                              "type": "string",
-                              "description": "Payment provider that issued the token (for example, `jupico`)."
-                            },
-                            "token": {
-                              "type": "string",
-                              "description": "The token value."
-                            },
-                            "cardHolderName": {
-                              "type": "string",
-                              "description": "Name of the cardholder."
-                            },
-                            "expirationMonth": {
-                              "type": "string",
-                              "description": "Two-digit expiration month (01-12)."
-                            },
-                            "expirationYear": {
-                              "type": "string",
-                              "description": "Two-digit expiration year."
-                            },
-                            "logo": {
-                              "type": "string",
-                              "description": "Card brand logo identifier."
-                            },
-                            "cardLogo": {
-                              "type": "string",
-                              "description": "Card brand logo identifier."
-                            },
-                            "last4Digits": {
-                              "type": "string",
-                              "description": "Last 4 digits of the card number."
-                            },
-                            "truncatedCardNumber": {
-                              "type": "string",
-                              "description": "Masked card number."
-                            }
-                          },
-                          "description": "Token payload returned by tokenization."
-                        }
-                      },
-                      "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+                      "$ref": "#/components/schemas/StoredCardTokenDetails"
                     }
                   },
                   "description": "The response payload."
@@ -20521,56 +20143,7 @@
                       "description": "Details of the payment method used."
                     },
                     "paymentToken": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "description": "Type of token supplied."
-                        },
-                        "token": {
-                          "type": "object",
-                          "properties": {
-                            "provider": {
-                              "type": "string",
-                              "description": "Payment provider that issued the token (for example, `jupico`)."
-                            },
-                            "token": {
-                              "type": "string",
-                              "description": "The token value."
-                            },
-                            "cardHolderName": {
-                              "type": "string",
-                              "description": "Name of the cardholder."
-                            },
-                            "expirationMonth": {
-                              "type": "string",
-                              "description": "Two-digit expiration month (01-12)."
-                            },
-                            "expirationYear": {
-                              "type": "string",
-                              "description": "Two-digit expiration year."
-                            },
-                            "logo": {
-                              "type": "string",
-                              "description": "Card brand logo identifier."
-                            },
-                            "cardLogo": {
-                              "type": "string",
-                              "description": "Card brand logo identifier."
-                            },
-                            "last4Digits": {
-                              "type": "string",
-                              "description": "Last 4 digits of the card number."
-                            },
-                            "truncatedCardNumber": {
-                              "type": "string",
-                              "description": "Masked card number."
-                            }
-                          },
-                          "description": "Token payload returned by tokenization."
-                        }
-                      },
-                      "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+                      "$ref": "#/components/schemas/StoredCardTokenDetails"
                     },
                     "validations": {
                       "type": "object",
@@ -21447,44 +21020,7 @@
                       "description": "Shipping contact and address details for the order."
                     },
                     "paymentToken": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "description": "Type of token supplied."
-                        },
-                        "token": {
-                          "type": "object",
-                          "properties": {
-                            "provider": {
-                              "type": "string",
-                              "description": "Payment provider that issued the token (for example, `jupico`)."
-                            },
-                            "token": {
-                              "type": "string",
-                              "description": "The token value."
-                            },
-                            "accountType": {
-                              "type": "string",
-                              "description": "Bank account type, such as `checking`."
-                            },
-                            "routingLast4Digits": {
-                              "type": "string",
-                              "description": "Last 4 digits of the routing number."
-                            },
-                            "accountLast4Digits": {
-                              "type": "string",
-                              "description": "Last 4 digits of the bank account number."
-                            },
-                            "accountHolderName": {
-                              "type": "string",
-                              "description": "Name on the bank account."
-                            }
-                          },
-                          "description": "Token payload returned by tokenization."
-                        }
-                      },
-                      "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+                      "$ref": "#/components/schemas/StoredBankTokenDetails"
                     }
                   },
                   "description": "The response payload."
@@ -21629,49 +21165,15 @@
                   "type": "object",
                   "properties": {
                     "paymentToken": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "example": "creditcard",
-                          "description": "Type of token supplied."
+                      "description": "A one-time token contains `data`. A stored card token contains `type` and `token`. Save only a stored token with the customer's consent.",
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/OneTimeToken"
                         },
-                        "token": {
-                          "type": "object",
-                          "properties": {
-                            "provider": {
-                              "type": "string",
-                              "description": "Payment provider that issued the token (for example, `jupico`)."
-                            },
-                            "token": {
-                              "type": "string",
-                              "description": "The token value."
-                            },
-                            "cardType": {
-                              "type": "string",
-                              "description": "Card brand (e.g., visa, mastercard)"
-                            },
-                            "last4Digits": {
-                              "type": "string",
-                              "description": "Last 4 digits of the card number"
-                            },
-                            "expirationMonth": {
-                              "type": "string",
-                              "description": "Two-digit expiration month (01-12)."
-                            },
-                            "expirationYear": {
-                              "type": "string",
-                              "description": "Two-digit expiration year."
-                            },
-                            "cardHolderName": {
-                              "type": "string",
-                              "description": "Name of the cardholder."
-                            }
-                          },
-                          "description": "Token payload returned by tokenization."
+                        {
+                          "$ref": "#/components/schemas/StoredCardTokenDetails"
                         }
-                      },
-                      "description": "The payment credential to charge: a one-time token from the web component or a stored Jupico token."
+                      ]
                     }
                   },
                   "description": "The response payload."
@@ -21679,6 +21181,43 @@
                 "message": {
                   "type": "string",
                   "description": "Human-readable result message."
+                }
+              }
+            },
+            "examples": {
+              "storedCardToken": {
+                "summary": "Stored card token",
+                "value": {
+                  "success": true,
+                  "code": "0",
+                  "message": "Tokenization success",
+                  "data": {
+                    "paymentToken": {
+                      "type": "creditcard",
+                      "token": {
+                        "provider": "jupico",
+                        "token": "5dd19881-b437-42b0-9c9b-7773ebb598eb",
+                        "cardHolderName": "John Doe",
+                        "cardLogo": "Visa",
+                        "last4Digits": "4242",
+                        "expirationMonth": "01",
+                        "expirationYear": "30"
+                      }
+                    }
+                  }
+                }
+              },
+              "oneTimeToken": {
+                "summary": "One-time token",
+                "value": {
+                  "success": true,
+                  "code": "0",
+                  "message": "Tokenization success",
+                  "data": {
+                    "paymentToken": {
+                      "data": "<one-time token>"
+                    }
+                  }
                 }
               }
             }
@@ -26202,6 +25741,28 @@
                         "type": "string",
                         "format": "date-time",
                         "description": "Timestamp when the object was last updated (ISO 8601)."
+                      },
+                      "fees": {
+                        "type": "object",
+                        "properties": {
+                          "platform": {
+                            "type": "object",
+                            "properties": {
+                              "perPeriod": {
+                                "$ref": "#/components/schemas/ScheduledFees"
+                              }
+                            }
+                          },
+                          "spProduct": {
+                            "type": "object",
+                            "properties": {
+                              "perPeriod": {
+                                "$ref": "#/components/schemas/ScheduledFees"
+                              }
+                            }
+                          }
+                        },
+                        "description": "Scheduled fees include their IDs and any descriptions supplied on the invite."
                       }
                     }
                   },
@@ -28675,56 +28236,7 @@
                   "type": "object",
                   "properties": {
                     "paymentToken": {
-                      "type": "object",
-                      "properties": {
-                        "type": {
-                          "type": "string",
-                          "example": "echeck",
-                          "description": "Payment method type. Always `echeck` for bank accounts."
-                        },
-                        "token": {
-                          "type": "object",
-                          "properties": {
-                            "provider": {
-                              "type": "string",
-                              "example": "jupico",
-                              "description": "Token provider. Always `jupico`."
-                            },
-                            "token": {
-                              "type": "string",
-                              "format": "uuid",
-                              "example": "8b728fb4-976c-43c1-8402-04c23ac18861",
-                              "description": "Permanent bank account token. Send it in `paymentToken.token.token` on eCheck sales."
-                            },
-                            "accountType": {
-                              "type": "string",
-                              "example": "checking",
-                              "description": "Bank account type: `checking` or `savings`."
-                            },
-                            "routingLast4Digits": {
-                              "type": "string",
-                              "example": "7238",
-                              "description": "Last 4 digits of the routing number."
-                            },
-                            "accountLast4Digits": {
-                              "type": "string",
-                              "example": "2311",
-                              "description": "Last 4 digits of the bank account number."
-                            },
-                            "accountHolderName": {
-                              "type": "string",
-                              "example": "John Doe",
-                              "description": "Name on the bank account, as stored when the token was first created."
-                            },
-                            "alias": {
-                              "type": "string",
-                              "description": "Friendly name stored with the token. Present only if the token was created with an `alias` through the deprecated endpoint."
-                            }
-                          },
-                          "description": "The bank account token and its non-sensitive details."
-                        }
-                      },
-                      "description": "Permanent payment token to use in place of the raw bank account details."
+                      "$ref": "#/components/schemas/StoredBankTokenDetails"
                     }
                   },
                   "description": "The response payload."
@@ -28745,6 +28257,58 @@
                     "routingLast4Digits": "7238",
                     "accountLast4Digits": "2311",
                     "accountHolderName": "John Doe"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "convertToPermanent": {
+        "description": "One-time token converted to a stored card token.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "description": "Whether the request was processed successfully."
+                },
+                "code": {
+                  "type": "string",
+                  "description": "Machine-readable result code. See the Error Codes reference."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Human-readable result message."
+                },
+                "data": {
+                  "type": "object",
+                  "description": "The response payload.",
+                  "properties": {
+                    "paymentToken": {
+                      "$ref": "#/components/schemas/StoredCardTokenDetails"
+                    }
+                  }
+                }
+              }
+            },
+            "example": {
+              "success": true,
+              "code": "0",
+              "message": "Success",
+              "data": {
+                "paymentToken": {
+                  "type": "creditcard",
+                  "token": {
+                    "provider": "jupico",
+                    "token": "5dd19881-b437-42b0-9c9b-7773ebb598eb",
+                    "cardHolderName": "John Doe",
+                    "cardLogo": "Visa",
+                    "last4Digits": "4242",
+                    "expirationMonth": "01",
+                    "expirationYear": "30"
                   }
                 }
               }
@@ -29066,31 +28630,33 @@
           "subMerchantId": "jpt-sim-md-1",
           "amount": 50,
           "description": "CC Capture",
-          "transactionId": "You need to change *this* with transactionId from AUTHORIZATION operation",
+          "transactionId": "b3f1c2d4-5e6a-4b7c-8d9e-0f1a2b3c4d5e",
           "taxAmount": 4.5,
           "taxWithHold": false,
           "metadata": {
             "test": "test"
           }
-        }
+        },
+        "description": "Replace the sample transactionId with the ID of the original authorization for this submerchant."
       },
       "ccRefund": {
         "summary": "Example request basic",
         "value": {
           "subMerchantId": "jpt-sim-md-1",
-          "transactionId": "You need to change *this* with transactionId from SALE operation",
+          "transactionId": "b3f1c2d4-5e6a-4b7c-8d9e-0f1a2b3c4d5e",
           "amount": 10.03,
           "description": "Refund item returned #broken",
           "metadata": {
             "test": "test"
           }
-        }
+        },
+        "description": "Replace the sample transactionId with the ID of the original settled sale for this submerchant."
       },
       "ccRefundTaxWithHold": {
         "summary": "Example request as tax with hold",
         "value": {
           "subMerchantId": "jpt-sim-md-1",
-          "transactionId": "You need to change *this* with transactionId from SALE operation",
+          "transactionId": "b3f1c2d4-5e6a-4b7c-8d9e-0f1a2b3c4d5e",
           "amount": 10.03,
           "description": "Refund item returned #broken",
           "taxAmountRelease": 4.5,
@@ -29098,13 +28664,14 @@
           "metadata": {
             "test": "test"
           }
-        }
+        },
+        "description": "Replace the sample transactionId with the ID of the original settled sale for this submerchant."
       },
       "ccRollback": {
         "summary": "Example request",
         "value": {
           "subMerchantId": "jpt-sim-md-1",
-          "amount": "You need to change *this* with amount from the operation that you are trying to rollback",
+          "amount": 40,
           "description": "reversal item returned",
           "paymentToken": {
             "type": "creditcard",
@@ -29116,21 +28683,23 @@
           "metadata": {
             "test": "test"
           }
-        }
+        },
+        "description": "Replace 40 with the amount of the original request and use its payment details."
       },
       "ccVoid": {
         "summary": "Example request",
         "value": {
           "subMerchantId": "jpt-sim-md-1",
-          "transactionId": "You need to change *this* with transactionId from operation",
+          "transactionId": "b3f1c2d4-5e6a-4b7c-8d9e-0f1a2b3c4d5e",
           "description": "Void OP",
           "metadata": {
             "test": "test"
           }
-        }
+        },
+        "description": "Replace the sample transactionId with the ID of the original unsettled transaction for this submerchant."
       },
       "eCheckSale": {
-        "summary": "Example request",
+        "summary": "Stored bank token",
         "value": {
           "subMerchantId": "jpt-sim-md-1",
           "amount": 11.24,
@@ -29218,29 +28787,31 @@
         "summary": "Example request",
         "value": {
           "subMerchantId": "jpt-sim-md-1",
-          "transactionId": "You need to change *this* with token from SALE operation",
+          "transactionId": "b3f1c2d4-5e6a-4b7c-8d9e-0f1a2b3c4d5e",
           "description": "Void OP",
           "metadata": {
             "test": "test"
           }
-        }
+        },
+        "description": "Replace the sample transactionId with the ID of the original unsettled eCheck sale for this submerchant."
       },
       "eCheckRefund": {
         "summary": "Example request",
         "value": {
           "subMerchantId": "jpt-sim-md-1",
-          "transactionId": "You need to change *this* with token from SALE operation that is already PROCESSED",
+          "transactionId": "b3f1c2d4-5e6a-4b7c-8d9e-0f1a2b3c4d5e",
           "description": "Refund item returned #broken",
           "metadata": {
             "test": "test"
           }
-        }
+        },
+        "description": "Replace the sample transactionId with the ID of the original settled eCheck sale for this submerchant."
       },
       "eCheckRollback": {
         "summary": "Example request",
         "value": {
           "subMerchantId": "jpt-sim-md-1",
-          "amount": "You need to change *this* with amount from the operation that you are trying to rollback",
+          "amount": 40,
           "description": "reversal item returned",
           "paymentToken": {
             "type": "echeck",
@@ -29252,7 +28823,8 @@
           "metadata": {
             "test": "test"
           }
-        }
+        },
+        "description": "Replace 40 with the amount of the original request and use its payment details."
       },
       "createCustomer": {
         "summary": "Example request",
@@ -29413,13 +28985,7 @@
         "value": {
           "subMerchantId": "jpt-sim-md-1",
           "paymentToken": {
-            "type": "creditcard",
-            "token": {
-              "provider": "vgs",
-              "token": "tok_sandbox_4q9Bq8dXUJvXs3sCbDmhzU",
-              "tokenSessionId": "8b1c6f0e-2a8d-4f6b-9a51-3a2f1d7e9c40",
-              "cvv": "123"
-            }
+            "data": "<one-time token>"
           },
           "billing": {
             "name": "John Doe",
@@ -29433,6 +28999,20 @@
           },
           "cardHolderInitiated": true,
           "referenceId": "2b174787-bb93-40a4-8343-c7c9785c11a2"
+        }
+      },
+      "ccSaleOneTimeToken": {
+        "summary": "Basic call with a one-time token",
+        "value": {
+          "subMerchantId": "jpt-sim-md-1",
+          "paymentToken": {
+            "data": "<one-time token>"
+          },
+          "amount": 40,
+          "cardHolderInitiated": true,
+          "metadata": {
+            "test": "test"
+          }
         }
       }
     }

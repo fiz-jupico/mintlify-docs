@@ -73,7 +73,7 @@ When any item in `items` has a `taxRate`, the check uses the items' tax over the
 | `subMerchantId` | yes | string | 100 | AN |
 | `description` | no | string | 150 | newlines stripped; AN plus $ |
 | `metadata` | no | object |  | ≤ 50 keys; keys 1–40 chars without [ ]; values non-empty strings (trimmed) ≤ 500 chars |
-| `amount` | yes | number |  | JSON number, &gt; 0, ≥ 0.50, ≤ 2 decimals; declined (HTTP 200) above your account's maximum transaction amount or your account's maximum transaction amount |
+| `amount` | yes | number |  | JSON number, &gt; 0, ≥ 0.50, ≤ 2 decimals; declined (HTTP 200) above your account's maximum transaction amount |
 | `paymentToken` | conditional: required unless legacy token is sent (exactly one) | object |  | may be \{ data: &lt;OTT JWT string&gt; \} (decoded before validation) or \{ type, token \} |
 | `paymentToken.type` | conditional: required when paymentToken present | string |  | must be 'creditcard' |
 | `paymentToken.token` | conditional: required when paymentToken present | object |  | object |
@@ -134,7 +134,7 @@ When any item in `items` has a `taxRate`, the check uses the items' tax over the
 | `subMerchantId` | yes | string | 100 | AN |
 | `description` | no | string | 150 | newlines stripped; AN plus $ |
 | `metadata` | no | object |  | ≤ 50 keys; keys 1–40 chars without [ ]; values non-empty strings (trimmed) ≤ 500 chars |
-| `amount` | yes | number |  | JSON number, &gt; 0, ≥ 0.50, ≤ 2 decimals; declined (HTTP 200) above your account's maximum transaction amount or your account's maximum transaction amount |
+| `amount` | yes | number |  | JSON number, &gt; 0, ≥ 0.50, ≤ 2 decimals; declined (HTTP 200) above your account's maximum transaction amount |
 | `paymentToken` | conditional: required unless legacy token is sent (exactly one) | object |  | may be \{ data: &lt;OTT JWT string&gt; \} (decoded before validation) or \{ type, token \} |
 | `paymentToken.type` | conditional: required when paymentToken present | string |  | must be 'creditcard' |
 | `paymentToken.token` | conditional: required when paymentToken present | object |  | object |
@@ -188,7 +188,7 @@ When any item in `items` has a `taxRate`, the check uses the items' tax over the
 | `subMerchantId` | yes | string | 100 | AN |
 | `description` | no | string | 150 | newlines stripped; AN plus $ |
 | `metadata` | no | object |  | ≤ 50 keys; keys 1–40 chars without [ ]; values non-empty strings (trimmed) ≤ 500 chars |
-| `amount` | yes | number |  | JSON number, &gt; 0, ≥ 0.50, ≤ 2 decimals; declined (HTTP 200) above your account's maximum transaction amount or your account's maximum transaction amount |
+| `amount` | yes | number |  | JSON number, &gt; 0, ≥ 0.50, ≤ 2 decimals; declined (HTTP 200) above your account's maximum transaction amount |
 | `transactionId` | yes | string | 100 | AN |
 | `token` | no | string | 200 | AN |
 | `cardHolderInitiated` | no | boolean |  | boolean |
@@ -251,7 +251,7 @@ When any item in `items` has a `taxRate`, the check uses the items' tax over the
 | `subMerchantId` | yes | string | 100 | AN |
 | `description` | no | string | 150 | newlines stripped; AN plus $ |
 | `metadata` | no | object |  | ≤ 50 keys; keys 1–40 chars without [ ]; values non-empty strings (trimmed) ≤ 500 chars |
-| `amount` | yes | number |  | JSON number, &gt; 0, ≥ 0.50, ≤ 2 decimals; declined (HTTP 200) above your account's maximum transaction amount or your account's maximum transaction amount |
+| `amount` | yes | number |  | JSON number, &gt; 0, ≥ 0.50, ≤ 2 decimals; declined (HTTP 200) above your account's maximum transaction amount |
 | `transactionId` | yes | string | 100 | AN |
 | `dynamicFee` | no (must be absent) | - |  | rejected: 'dynamic fees are only allowed in sales and capture operations' |
 | `processingDynamicFee` | no (must be absent) | - |  | rejected |
@@ -269,7 +269,7 @@ When any item in `items` has a `taxRate`, the check uses the items' tax over the
 | `subMerchantId` | yes | string | 100 | AN |
 | `description` | no | string | 150 | newlines stripped; AN plus $ |
 | `metadata` | no | object |  | ≤ 50 keys; keys 1–40 chars without [ ]; values non-empty strings (trimmed) ≤ 500 chars |
-| `amount` | yes | number |  | JSON number, &gt; 0, ≥ 0.50, ≤ 2 decimals; declined (HTTP 200) above your account's maximum transaction amount or your account's maximum transaction amount |
+| `amount` | yes | number |  | JSON number, &gt; 0, ≥ 0.50, ≤ 2 decimals; declined (HTTP 200) above your account's maximum transaction amount |
 | `token` | conditional: required when paymentToken absent | string | 200 | AN; exactly one of token / paymentToken |
 | `paymentToken` | conditional: required unless legacy token sent (exactly one) | object |  | \{ data \} OTT decoded first, or \{ type, token \} |
 | `paymentToken.type` | conditional: required when paymentToken present | string |  | enum creditcard, echeck |
@@ -407,7 +407,7 @@ When any item in `items` has a `taxRate`, the check uses the items' tax over the
 
 ### Customers
 
-<Accordion title="POST /v1/customers">
+<Accordion title="POST /v1/customers/">
 
 | Field | Required | Type | Max length | Allowed values |
 |---|---|---|---|---|

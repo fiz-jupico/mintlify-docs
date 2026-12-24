@@ -4,7 +4,7 @@ sidebarTitle: "Tokenization"
 description: "Learn how Jupico tokenization replaces card and bank data with secure tokens. Covers the authorization session, one-time tokens, and permanent tokens."
 ---
 
-Tokenization is the foundation of custom payment acceptance in Jupico. Instead of passing raw card numbers or bank-account details through your servers, your frontend renders a Jupico web component that securely transmits sensitive data directly to Jupico's vault. Jupico returns a token — a safe, non-sensitive reference — that your backend uses in API calls for sales, authorizations, subscriptions, and more. This keeps your environment out of scope for sensitive payment data while giving you full control over the checkout experience.
+Tokenization is the foundation of custom payment acceptance in Jupico. Instead of passing raw card numbers or bank-account details through your servers, your frontend renders a Jupico web component that securely transmits sensitive data directly to Jupico's vault. Jupico returns a token — a safe, non-sensitive reference — that your backend uses in API calls for sales, authorizations, subscriptions, and more. With these components, your servers receive the token instead of the card or bank account number.
 
 ## What tokenization does
 
@@ -48,18 +48,18 @@ All components are initialized from a browser authorization session that your ba
 
 <Steps>
   <Step title="Backend creates a browser authorization session">
-    Your server makes a server-to-server call to `POST /v1/sessions/browser/authorize` with your API credentials. The request identifies the `subMerchantId` and declares which payment methods (`tokenization`, `bankAccountTokenization`, `applePay`, `googlePay`) are enabled for this page — including amount and description for wallet payments.
+    Your server makes a server-to-server call to `POST /v1/sessions/browser/authorize` with your API credentials. The request identifies the `subMerchantId` and declares which payment methods (`cardTokenization`, `bankAccountTokenization`, `applePay`, `googlePay`) are enabled for this page — including amount and description for wallet payments.
 
-    Jupico returns a `session` object containing the merchant identity, enabled payment methods, and all configuration the web components need. Create **one** session per payment page and reuse it across every component you render.
+    Pass `response.data.sessions` to the `sessions` property on each component. Create **one** session per payment page and reuse it across every component you render.
   </Step>
   <Step title="Frontend renders the web component">
     Your frontend receives the session object from your backend and passes it into one or more Jupico web components — `<tokenization-form>` for cards, `<echeck-form>` for bank accounts, `<apple-pay-jupico>`, or `<google-pay-jupico>`. The components read the session to determine which methods to show and how they behave.
   </Step>
   <Step title="Customer enters payment details">
-    The customer enters their card number, bank account details, or taps a wallet button. Sensitive data is captured inside the Jupico component and sent directly to Jupico's vault over TLS — it never touches your servers, which keeps you out of PCI scope for cardholder data.
+    The customer enters their card number, bank account details, or taps a wallet button. Sensitive data is captured inside the Jupico component and sent directly to Jupico's vault over TLS.
   </Step>
   <Step title="Jupico returns a one-time token">
-    Jupico vaults the payment method and returns a **one-time token (OTT)** to the component's success callback on your frontend. The OTT is a short-lived, single-use alias of the payment method. It cannot be reused, stored for later, or shared across sessions.
+    Jupico returns a **one-time token (OTT)** to the component's success callback on your frontend. The OTT is a short-lived, single-use alias of the payment method. Use it in the original session and discard it after payment.
   </Step>
   <Step title="Frontend sends the one-time token to your backend">
     Your frontend forwards the OTT to your application server through your own API. Do not attempt to charge from the browser — the OTT must be used in a server-to-server call authenticated with your Jupico API credentials.
@@ -70,17 +70,14 @@ All components are initialized from a browser authorization session that your ba
     - `POST /v1/transactions/creditcard/sale` — capture funds immediately.
     - `POST /v1/transactions/creditcard/authorization` — place a hold to capture later.
     - `POST /v1/transactions/echeck/sale` — debit a bank account.
-    - `POST /v1/subscriptions` — enroll the customer in a recurring plan.
 
-    Once the OTT is used in any of these calls, it is consumed and cannot be presented again.
+    Use the OTT for one payment only. An [AVS-only check](/api-reference/card-transactions/check-a-billing-address-avs-only) leaves a one-time card token available for the payment that follows. You can't use a wallet token for this check.
   </Step>
-  <Step title="Backend receives the permanent token in the response">
-    When the transaction succeeds, Jupico's response includes a **permanent (reusable) token** representing the same payment method. This happens automatically — you do not need to make a separate conversion call. The permanent token lives on Jupico's side and is what you use for every future charge against that card or bank account.
-
-    Storing the permanent token requires explicit customer consent to save the payment method for future use. If the customer has not consented, discard the token and let the OTT expire on its own.
+  <Step title="Check whether you received a reusable token">
+    Check `data.paymentToken` for a stored token before offering to save the payment method. A successful [wallet payment](/docs/payments/wallets#handling-the-transaction-complete-callback) can return without one. Never save the OTT as a substitute.
   </Step>
-  <Step title="Store the permanent token and reuse it for future transactions">
-    Save the permanent token against the customer record in your database, along with any display metadata Jupico returns (card brand, last four, expiration month/year). For every future charge, pass the permanent token in the `paymentToken` object of your sale, authorization, subscription, or installment request — no new web component render is required.
+  <Step title="Save a reusable token with customer consent">
+    If the customer agreed to future charges and you received a permanent token, save it with their customer record. For every future charge, pass the permanent token in the `paymentToken` object of your sale, authorization, subscription, or installment request — no new web component render is required.
 
     Apply strict access controls: permanent tokens should only be reachable from your backend services and only used to charge the customer who originally authorized them.
   </Step>
@@ -88,17 +85,15 @@ All components are initialized from a browser authorization session that your ba
 
 ## Authorization session initialization
 
-Before rendering any web component, your backend must call Jupico's authorization session endpoint. This is a server-to-server call that authenticates your platform and returns a `session` object containing all the configuration the components need.
-
-The `session` object tells each component which merchant is processing, which payment methods are enabled, and what amounts or descriptions to display.
+Call [Create a browser session](/api-reference/session/create-a-browser-session) from your backend. Enable only the methods your checkout offers. For Apple Pay or Google Pay, complete the [wallet setup](/docs/payments/wallets) first.
 
 ```bash
 curl --location 'https://sandbox-platform.jupico.com/v1/sessions/browser/authorize' \
   --header 'Content-Type: application/json' \
-  --header 'Authorization: Basic ZGVtb0FwaVVzZXI6VjhtIXhQI2wyUXoz' \
+  --user "$API_USERNAME:$API_PASSWORD" \
   --data '{
     "subMerchantId": "jpt-sim-md-1",
-    "tokenization": { "enabled": true },
+    "cardTokenization": { "enabled": true },
     "bankAccountTokenization": { "enabled": true },
     "applePay": { "enabled": true, "amount": 23, "description": "test applePay" },
     "googlePay": { "enabled": true, "amount": 23, "description": "test googlePay" }
@@ -119,17 +114,19 @@ The one-time token (OTT) is generated by the web component after the customer en
 - Intended for immediate transaction execution
 - Not reusable or storable
 
-Pass the one-time token as the `paymentToken` in your sale or authorization request:
+Include the following object in your sale or authorization request. Replace the placeholder with the token from the component.
 
 ```json
-"paymentToken": {
-  "data": "<insert-ott-token>"
+{
+  "paymentToken": {
+    "data": "<insert-ott-token>"
+  }
 }
 ```
 
 ## Permanent token
 
-The permanent token is a reusable representation of the payment method. It is returned in the response of any successful transaction that used a one-time token (for example, `/sale`, `/authorization`, or the initial `/subscriptions` execution). No separate conversion call is required — running a transaction with the OTT automatically produces a permanent token you can store.
+For [subscriptions](/docs/hosted/subscriptions#enroll-a-customer-through-the-api), use a permanent Jupico token. To save a card without charging it, send an unused one-time card token in `paymentToken.data` to [Convert a one-time token](/api-reference/tokenization/convert-a-one-time-token) from your backend. Obtain the customer's consent first. If you already have a stored token, use it directly. For a bank account, see [Bank account tokenization](/docs/payments/bank-account/tokenization).
 
 **Characteristics:**
 
@@ -140,11 +137,13 @@ The permanent token is a reusable representation of the payment method. It is re
 Use the permanent token format when executing transactions with a previously stored payment method:
 
 ```json
-"paymentToken": {
-  "type": "creditcard",
-  "token": {
-    "provider": "jupico",
-    "token": "5dd19881-b437-42b0-9c9b-7773ebb598eb"
+{
+  "paymentToken": {
+    "type": "creditcard",
+    "token": {
+      "provider": "jupico",
+      "token": "5dd19881-b437-42b0-9c9b-7773ebb598eb"
+    }
   }
 }
 ```

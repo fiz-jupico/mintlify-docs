@@ -28,7 +28,7 @@ Call [`POST /v1/tokenization/bankaccount/raw`](/api-reference/tokenization/token
 ```bash
 curl --location 'https://sandbox-platform.jupico.com/v1/tokenization/bankaccount/raw' \
   --header 'Content-Type: application/json' \
-  --header 'Authorization: Basic <base64 of apiUser:password>' \
+  --user "$API_USERNAME:$API_PASSWORD" \
   --data '{
     "subMerchantId": "jpt-sim-md-1",
     "accountType": "checking",
@@ -81,14 +81,16 @@ The token is permanent. Store it with the customer record and keep it on your ba
 
 ## Use the token
 
-Send the whole `paymentToken` object on an [eCheck sale](/api-reference/echeck-transactions/process-an-echeck-sale):
+For an [eCheck sale](/api-reference/echeck-transactions/process-an-echeck-sale), send the type, provider, and token value shown below. Leave out the account details returned for display.
 
 ```json
-"paymentToken": {
-  "type": "echeck",
-  "token": {
-    "provider": "jupico",
-    "token": "8b728fb4-976c-43c1-8402-04c23ac18861"
+{
+  "paymentToken": {
+    "type": "echeck",
+    "token": {
+      "provider": "jupico",
+      "token": "8b728fb4-976c-43c1-8402-04c23ac18861"
+    }
   }
 }
 ```

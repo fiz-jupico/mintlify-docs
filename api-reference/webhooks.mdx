@@ -112,6 +112,7 @@ Jupico emits webhooks across onboarding, disputes, payouts, subscriptions, insta
 
   <Accordion title="Transactions">
     - `onCardPresentTransactionCreated` — a card-present transaction has been created.
+    - `onCardPresentTransactionTipAdjusted` — a terminal tip changed the original payment total. See [Card-present tip adjustments](#card-present-tip-adjustments).
     - `onEcheckReturnCreated` — the bank returned an eCheck (ACH) payment. Sent for every ACH return, whether the payment was funded or not. See [eCheck return payloads](#echeck-return-payloads).
   </Accordion>
 
@@ -568,12 +569,32 @@ Jupico emits webhooks across onboarding, disputes, payouts, subscriptions, insta
 
 </CodeGroup>
 
+## Card-present tip adjustments
+
+For ValorPay terminals, configure your [webhook URL](/api-reference/webhooks#subscribing-to-events) and ask your Jupico account team to enable **Card Present Tip Adjusted** under **Transactions** for your product. This event is off by default and separate from **Card Present Created**.
+
+When you receive `onCardPresentTransactionTipAdjusted`, update the existing transaction. Read the new total from `data.transaction.amount` and the total before the tip from `data.transaction.previousAmount`. In this example, a tip of 40.00 raises the total from 435.29 to 475.29.
+
+```json Amount fields only
+{
+  "event": "onCardPresentTransactionTipAdjusted",
+  "data": {
+    "transaction": {
+      "previousAmount": 435.29,
+      "amount": 475.29
+    }
+  }
+}
+```
+
+Use `amount` as the new total. Adding the tip to that value or recording a second sale would overstate revenue. Reconcile the transaction if the previous amount differs from your records.
+
 ## eCheck return payloads
 
 Jupico sends `onEcheckReturnCreated` for every ACH return, whether it arrives before or after funding:
 
-- **Non-funded return**: the bank returned the payment before it was funded. The transaction is declined, and the payload includes `transaction.declineReason`.
-- **Funded return**: the bank returned the payment after it was funded. The transaction status becomes `returned`.
+- **Non-funded return**: the bank returned the payment before it was funded. The payload includes `transaction.declineReason`. No funds reached the merchant.
+- **Funded return**: the bank returned the payment after it was funded. Match the return to the original payment using `transaction.transactionId`.
 
 <Note>
   Jupico no longer sends a separate `onEcheckDeclined` event. Non-funded returns now go out as `onEcheckReturnCreated`. If you handled `onEcheckDeclined`, move that logic to `onEcheckReturnCreated` and check for `transaction.declineReason`.

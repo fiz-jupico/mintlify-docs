@@ -19,6 +19,18 @@ Jupico's Transaction API supports a full range of card operations, so you can mo
 
 ---
 
+## Check a billing address before charging a card
+
+Use [AVS Only](/api-reference/card-transactions/check-a-billing-address-avs-only) to check a card without placing a hold. Supply the same `subMerchantId` used for tokenization, a card `paymentToken`, and `billing.zipCode`. Wallet tokens are ineligible. Check `success` even on HTTP `200`. You can use the same one-time token for the subsequent payment.
+
+[Enhanced Card Verification](/docs/operations/enhanced-card-verification) applies the merchant's verification rules during a transaction.
+
+## Statement descriptors
+
+Before sending `billingDescriptor.name` on a sale or authorization, confirm that **Enable Soft Descriptor** is on for the merchant identification number (MID). New MIDs start with this setting off. When it is off, the processor uses the business name on file and ignores the request value.
+
+When enabled, Jupico uses your request value first, then the saved Backoffice descriptor if you omit the field. If neither exists, Jupico sends no custom descriptor.
+
 ## Sale
 
 A sale transaction combines authorization and capture in a single step, charging the customer immediately upon approval. This is the simplest and most common transaction type — use it when the final amount is known at the time of purchase and you want to collect funds right away.
@@ -104,7 +116,7 @@ A rollback — also called a communications or system reversal — is generated 
 
 ## Receipts
 
-Once a transaction exists, you can retrieve everything needed to render a receipt for it in a single call. The receipt combines the transaction, the sub-merchant's business details, and the payment method into one flat payload, so you do not have to assemble it from several queries.
+Retrieve the transaction, submerchant details, and payment method in one call. For customer-facing contact details, the receipt uses the [customer contact phone](/docs/onboarding/provisioning-api#customer-contact-on-receipts) if available and otherwise the business phone. The receipt includes an email only if the merchant set a customer contact email.
 
 Receipts cover every operation — a sale, refund, or void all return a receipt describing that operation. The same endpoint serves eCheck transactions, which return `paymentMethod.accountType` instead of the card-only `brand` and `cardHolderName`.
 
@@ -116,7 +128,7 @@ For an approved transaction, `amount` is the remaining balance when the transact
 
 ### Behavior worth knowing
 
-- Pass one `transactionId` and one `subMerchantId`. A transaction belonging to a different sub-merchant returns `tx_cc_not_found`, the same as a transaction that does not exist — the endpoint does not reveal that the ID exists elsewhere.
-- Receipts remain available for sub-merchants that are no longer active, so you can still service past customers.
+- Pass one `transactionId` and one `subMerchantId`. A transaction belonging to a different submerchant returns `tx_cc_not_found`, the same as a transaction that does not exist — the endpoint does not reveal that the ID exists elsewhere.
+- Receipts remain available for submerchants that are no longer active, so you can still service past customers.
 - Fields the transaction does not carry are omitted rather than returned empty.
 - `responseFormat` is optional and defaults to `json`. Any other value returns `receipt_format_unsupported`.

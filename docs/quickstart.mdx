@@ -29,29 +29,9 @@ Before you start, make sure you have:
     | **Sandbox** | `https://sandbox-platform.jupico.com` | Development, testing, and demos. |
     | **Production** | `https://platform.jupico.com` | Live processing with production credentials and approved IP access. |
 
-    Use the public sandbox credentials below for exploration, then replace them with your platform-specific sandbox and production credentials as soon as your account is provisioned.
+    Use your platform's sandbox credentials or the [shared sandbox credentials](/api-reference/authentication#shared-sandbox-credentials). The shared sandbox resets every 24 hours. Use only test data.
 
-    **Sandbox API Key**
-
-    ```text
-    ZGVtb0FwaVVzZXI6VjhtIXhQI2wyUXoz
-    ```
-
-    **Username**
-
-    ```text
-    demoApiUser
-    ```
-
-    **Password**
-
-    ```text
-    V8m!xP#l2Qz3
-    ```
-
-    <Note>
-      The credentials above belong to a shared account used by multiple developers. The shared sandbox environment resets every 24 hours. If you are using unique sandbox credentials (for example, as an existing Jupico user), your environment will not reset every 24 hours.
-    </Note>
+    On your server, set `API_USERNAME` and `API_PASSWORD` to the sandbox username and password. The cURL examples read both values from the environment.
 
     Once your platform signs up, you will receive your own set of credentials for both the sandbox and production environments, specific to your platform. Different permission levels can be configured to grant key access and capabilities to each API — transactions, reporting, provisioning, and more.
 
@@ -66,20 +46,12 @@ Before you start, make sure you have:
     The following example calls the `/status` endpoint to confirm your credentials are working:
 
     ```bash
-    curl --location --request GET 'https://sandbox-platform.jupico.com/status' \
-    --header 'Content-Type: application/json' \
-    --header 'Authorization: Basic ZGVtb0FwaVVzZXI6VjhtIXhQI2wyUXoz' \
-    --data-raw ''
+    curl --location 'https://sandbox-platform.jupico.com/status' \
+      --user "$API_USERNAME:$API_PASSWORD" \
+      --header 'Accept: application/json'
     ```
 
-    When prompted for credentials in a console, terminal, programming library, SDK, or within the documentation, use the following username and password:
-
-    | Field | Value |
-    | --- | --- |
-    | `Username` | `demoApiUser` |
-    | `Password` | `V8m!xP#l2Qz3` |
-
-    To create your own account and credentials, [contact sales](https://jupico.com/demo/).
+    If a client prompts for credentials, enter the username and password separately. cURL builds the Basic authorization header for you.
   </Step>
   <Step title="Create or identify a submerchant">
     Most payment operations require a `subMerchantId`. In sandbox, use one of the provided test submerchants listed below. In production, a merchant must be onboarded and approved before it can process payments or receive payouts.
@@ -105,7 +77,7 @@ Before you start, make sure you have:
     ```bash
     curl --location 'https://sandbox-platform.jupico.com/v1/sessions/browser/authorize' \
       --header 'Content-Type: application/json' \
-      --header 'Authorization: Basic ZGVtb0FwaVVzZXI6VjhtIXhQI2wyUXoz' \
+      --user "$API_USERNAME:$API_PASSWORD" \
       --data '{
         "subMerchantId": "jpt-sim-md-1",
         "cardTokenization": { "enabled": true },
@@ -134,7 +106,7 @@ Before you start, make sure you have:
     For complete component setup — properties, callbacks, and a full working page — see [Web Components](/docs/payments/web-components).
   </Step>
   <Step title="Run a test transaction">
-    After tokenization succeeds, send the returned payment token from your front end to your backend. Your backend can then create a transaction request through the Transaction API.
+    For a web component payment, send the one-time token to your backend and use it as [`paymentToken.data`](/docs/payments/tokenization#one-time-token). The sandbox sale below uses a pre-tokenized card so you can try it before you build the form.
 
     Choose the transaction type that matches your use case:
 
@@ -149,7 +121,7 @@ Before you start, make sure you have:
     ```bash
     curl --location 'https://sandbox-platform.jupico.com/v1/transactions/creditcard/sale' \
       --header 'Content-Type: application/json' \
-      --header 'Authorization: Basic ZGVtb0FwaVVzZXI6VjhtIXhQI2wyUXoz' \
+      --user "$API_USERNAME:$API_PASSWORD" \
       --data '{
         "subMerchantId": "jpt-sim-md-1",
         "amount": 40,
@@ -175,7 +147,7 @@ Before you start, make sure you have:
 
     **Example test card**
 
-    Use cardholder name **any value**, expiration **12/25**, and CVV **123**.
+    Use cardholder name **any value**, expiration **12/28**, and CVV **123**.
 
     | Card Type | Card Number |
     | --- | --- |
