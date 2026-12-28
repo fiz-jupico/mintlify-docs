@@ -73,6 +73,10 @@ Schedules define billing phases within a plan. Pricing models define where the c
 
 Use [Create a subscription](/api-reference/subscriptions/create-a-subscription) with an active plan, an existing customer, and a [permanent Jupico token](/docs/payments/tokenization#permanent-token). Replace the IDs and token with values for the same submerchant. This example uses a flat-rate card plan.
 
+<Note>
+  Subscriptions accept a saved card or bank account (eCheck) only. Apple Pay and Google Pay aren't supported for subscriptions, on the hosted signup page or through the API, because wallet payments don't return a reusable token.
+</Note>
+
 ```json
 {
   "subMerchantId": "jpt-sim-md-1",

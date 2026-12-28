@@ -11033,7 +11033,7 @@
           "Subscriptions"
         ],
         "summary": "Create a subscription",
-        "description": "Enroll one customer in an active plan with a permanent Jupico payment token. Use an existing customer and a plan for the same submerchant. See [subscription setup](/docs/hosted/subscriptions#enroll-a-customer-through-the-api) for pricing selections and eCheck authorization.",
+        "description": "Enroll one customer in an active plan with a permanent Jupico card or bank account token. Apple Pay and Google Pay aren't supported. Use an existing customer and a plan for the same submerchant. See [subscription setup](/docs/hosted/subscriptions#enroll-a-customer-through-the-api) for pricing selections and eCheck authorization.",
         "requestBody": {
           "required": true,
           "content": {

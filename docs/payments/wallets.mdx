@@ -130,7 +130,7 @@ If your platform decrypts Apple Pay or Google Pay payments, contact Jupico to co
 
 ## Handling the transaction-complete callback
 
-Both wallet components invoke `transaction-complete` when the payment sheet closes. On success, forward the token to your backend for processing. Check the sale or authorization response before offering to save a card. Some wallet payments succeed without returning a reusable token. Never save a one-time token for a later charge.
+Both wallet components invoke `transaction-complete` when the payment sheet closes. On success, forward the token to your backend for processing. Wallet payments don't return a reusable token, so a wallet can't be saved for later charges or used for [subscriptions](/docs/hosted/subscriptions). Never save a one-time token for a later charge.
 
 ```javascript
 function handleWalletAuthorization(event) {
