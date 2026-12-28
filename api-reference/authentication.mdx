@@ -45,20 +45,17 @@ Jupico ships a shared sandbox credential set you can use to start testing immedi
 
 ## Using the API playground
 
-Every endpoint page in this reference includes an interactive playground.
-
 <Steps>
-  <Step title="Open the Authorization section">
-    Expand **Authorization** on the endpoint page.
+  <Step title="Open the playground">
+    Select **Try it** on an endpoint such as [Check API status](/api-reference/status/check-api-status).
   </Step>
-  <Step title="Enter your username">
-    For shared sandbox, use `demoApiUser`.
+  <Step title="Choose your credentials">
+    Under **Authorization**, select **Use sandbox credentials** to fill in the shared test username and password. If you already entered credentials, confirm before replacing them.
+
+    You can also enter your own sandbox credentials manually. The playground can reuse your entries when you switch endpoints. For [raw card tokenization](/api-reference/tokenization/tokenize-raw-card-data), replace any saved Standard credentials with your Raw tokenization key.
   </Step>
-  <Step title="Enter your password">
-    For shared sandbox, use `V8m!xP#l2Qz3`.
-  </Step>
-  <Step title="Send the request">
-    The playground signs the request with your credentials automatically.
+  <Step title="Review and send">
+    Check the request and select **Send**. The playground builds the Basic authentication header for you.
   </Step>
 </Steps>
 
