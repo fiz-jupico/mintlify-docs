@@ -81,6 +81,19 @@ Resume a paused installment by calling the `updatePaymentToken` endpoint with a 
 
 If you do not collect a deposit at creation time, Jupico performs a `$1` authorization-and-void immediately to confirm the card is valid before the first scheduled charge runs.
 
+## Change an existing installment
+
+The Installments API has no endpoint for changing the amounts or schedule of an existing installment. This covers `totalAmount`, the deposit, the payment amount per cycle, the number of cycles, and the frequency. After you create an installment, you can only make these changes:
+
+| Change | Endpoint |
+| --- | --- |
+| Replace the payment token, for example when the customer changes cards | [Update installment payment token](/api-reference/installments/update-an-installment-payment-token) |
+| Suspend scheduled payments | [Deactivate an installment](/api-reference/installments/deactivate-an-installment-plan) |
+| Resume a deactivated installment | [Activate an installment](/api-reference/installments/activate-an-installment-plan) |
+| Stop all future payments permanently | [Delete an installment](/api-reference/installments/delete-an-installment-plan) |
+
+To charge a different amount or follow a different schedule, delete the current installment. Then [create a new installment](/api-reference/installments/create-an-installment-plan) with the new values. Set `totalAmount` to the balance the customer still owes so the new plan does not collect payments that already succeeded. Deleting an installment can't be undone.
+
 ## Webhooks
 
 Jupico emits the following events throughout the installment lifecycle:
