@@ -1,0 +1,28 @@
+.jupico-sandbox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .75rem;
+  padding: .75rem 0;
+  font-size: .8125rem;
+  line-height: 1.4;
+  color: #52525b;
+}
+
+.jupico-sandbox button {
+  padding: .5rem .75rem;
+  border-radius: .55rem;
+  border: 1px solid #d4d4d8;
+  background: #fafafa;
+  color: #18181b;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.jupico-sandbox button:hover { background: #f0f0f1; }
+.jupico-sandbox button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.jupico-sandbox button:disabled { opacity: .65; cursor: progress; }
+.jupico-sandbox span:empty { display: none; }
+.dark .jupico-sandbox { color: #d4d4d8; }
+.dark .jupico-sandbox button { background: #27272a; border-color: #52525b; color: #fafafa; }
+.dark .jupico-sandbox button:hover { background: #3f3f46; }
