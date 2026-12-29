@@ -29,6 +29,7 @@
 
   const testMerchant = 'jpt-sim-md-1';
   const sale = server + '/v1/transactions/creditcard/sale';
+  const conversion = server + '/v1/tokenization/converttopermanent';
   const placeholder = '<one-time token>';
 
   async function testVisa(signal) {
@@ -139,7 +140,7 @@
   // switch token types or edit either view without selecting another example.
   function cardRequest(modal, endpoint) {
     const prefix = server + '/v1/transactions/creditcard/';
-    if (!endpoint.startsWith(prefix)) return {};
+    if (endpoint !== conversion && !endpoint.startsWith(prefix)) return {};
     const json = modal.querySelector('textarea[aria-label="Request body JSON"]');
     let merchant, stored, oneTime, input;
     if (json) {
@@ -159,12 +160,21 @@
       }
     }
 
-    const target = endpoint === sale && merchant === testMerchant && input &&
-      typeof oneTime === 'string' && stored === undefined ? { input, value: oneTime } : undefined;
+    // Conversion takes only paymentToken. The browser session supplies the merchant.
+    const canGenerate = (endpoint === sale && merchant === testMerchant) ||
+      (endpoint === conversion && merchant === undefined);
+    const target = canGenerate && input && typeof oneTime === 'string' && stored === undefined
+      ? { endpoint, input, value: oneTime } : undefined;
     return { target, merchant, stored, oneTime };
   }
 
   function cardGuidance(endpoint, { target, merchant, stored, oneTime }) {
+    if (endpoint === conversion) {
+      if (!target) return '';
+      return oneTime.trim() && oneTime !== placeholder
+        ? 'Select Send once to get a stored card token. Each conversion requires a fresh one-time token.'
+        : 'Use the shared sandbox credentials to generate a test Visa token, or enter an unused one-time token in paymentToken.data.';
+    }
     const tokenNote = 'The shared sandbox credentials work with a fresh one-time token.';
     if (target) {
       return oneTime.trim() && oneTime !== placeholder
@@ -233,7 +243,7 @@
 
     generate.onclick = async () => {
       if (!request || pending) return;
-      const { input, value } = request;
+      const { endpoint, input, value } = request;
       if (value.trim() && value !== placeholder &&
           !window.confirm('Replace the current paymentToken.data with a fresh sandbox token?')) return;
 
@@ -255,7 +265,7 @@
         const token = await tokenize(sessions, visa, signal);
         signal.throwIfAborted();
         const current = cardRequest(modal, sandboxFields(modal)?.endpoint ?? '').target;
-        if (!bar.isConnected || current?.input !== input || current.value !== value ||
+        if (!bar.isConnected || current?.endpoint !== endpoint || current.input !== input || current.value !== value ||
             username.value !== pair.username || password.value !== pair.password) return;
         if (input instanceof HTMLTextAreaElement) {
           const body = JSON.parse(input.value);
@@ -278,7 +288,7 @@
     };
 
     return next => {
-      if (request?.input !== next?.input || request?.value !== next?.value) reset();
+      if (request?.endpoint !== next?.endpoint || request?.input !== next?.input || request?.value !== next?.value) reset();
       request = next;
       generate.hidden = !next;
     };
