@@ -23,8 +23,44 @@
       row = row.parentElement;
     }
     if (row.parentElement !== modal && row.contains(username) && row.parentElement.contains(password)) {
-      return { username, password, row };
+      return { username, password, row, endpoint: url.parentElement.textContent };
     }
+  }
+
+  // Read the current request, not the selected example name. Developers can
+  // switch token types or edit either view without selecting another example.
+  function cardGuidance(modal, endpoint) {
+    const prefix = server + '/v1/transactions/creditcard/';
+    if (!endpoint.startsWith(prefix)) return '';
+    const operation = endpoint.slice(prefix.length);
+    const json = modal.querySelector('textarea[aria-label="Request body JSON"]');
+    let merchant, stored, oneTime;
+    if (json) {
+      let body;
+      try { body = JSON.parse(json.value); } catch { return ''; }
+      merchant = body?.subMerchantId;
+      stored = body?.paymentToken?.token?.token;
+      oneTime = body?.paymentToken?.data;
+    } else {
+      merchant = modal.querySelector('input[aria-label="Enter subMerchantId"]')?.value;
+      if (modal.querySelector('[title="paymentToken.data"]')) {
+        oneTime = modal.querySelector('input[aria-label="Enter data"]')?.value ?? '';
+      } else if (modal.querySelector('[title="paymentToken.token.token"]')) {
+        stored = modal.querySelector('input[aria-label="Enter token"]')?.value;
+      }
+    }
+
+    if (oneTime !== undefined) {
+      return typeof oneTime !== 'string' || !oneTime.trim() || oneTime.trim() === '<one-time token>'
+        ? 'Sandbox credentials alone won’t work. Enter a fresh one-time token from your sandbox checkout in paymentToken.data before sending.'
+        : 'Use a fresh one-time token from the same sandbox checkout. Each token works for one payment.';
+    }
+    // Only claim a prefill while the published sandbox example values match.
+    if (merchant !== 'jpt-sim-md-1' || stored !== '5dd19881-b437-42b0-9c9b-7773ebb598eb') return '';
+    const action = operation === 'sale' || operation === 'authorization'
+      ? ' Select Send to test this ' + operation + '.' : '';
+    return 'The sandbox merchant and test Visa are prefilled.' + action +
+      '\nSandbox credentials alone won’t work for the one-time token example. Supply a fresh token.';
   }
 
   async function sharedCredentials() {
@@ -55,7 +91,12 @@
     button.textContent = 'Use sandbox credentials';
     const status = document.createElement('span');
     status.setAttribute('role', 'status');
-    bar.append(button, status);
+    const guidance = document.createElement('div');
+    guidance.className = 'jupico-card-guidance';
+    guidance.id = 'jupico-card-guidance';
+    guidance.setAttribute('aria-live', 'polite');
+    button.setAttribute('aria-describedby', guidance.id);
+    bar.append(button, status, guidance);
     row.before(bar);
 
     const reset = () => { status.textContent = ''; };
@@ -88,16 +129,25 @@
         button.disabled = false;
       }
     };
+    return bar;
   }
 
   function sync() {
     const modal = document.querySelector(dialog);
     if (!modal) return;
     const fields = sandboxFields(modal);
-    const bar = modal.querySelector('.' + control);
-    if (bar && bar.nextElementSibling !== fields?.row) bar.remove();
-    if (fields && !bar?.isConnected) mount(modal, fields);
+    let bar = modal.querySelector('.' + control);
+    if (bar && (!fields || bar.nextElementSibling !== fields.row)) bar.remove();
+    if (!fields) return;
+    if (!bar?.isConnected) bar = mount(modal, fields);
+    const guidance = bar.querySelector('.jupico-card-guidance');
+    const message = cardGuidance(modal, fields.endpoint);
+    if (guidance.textContent !== message) guidance.textContent = message;
   }
+
+  document.addEventListener('input', event => {
+    if (event.target.closest(dialog)) sync();
+  });
 
   // Try it opens a portal without firing mintlify:navigate. Watch the portal
   // for endpoint switches and authorization section expansion, not the whole site.

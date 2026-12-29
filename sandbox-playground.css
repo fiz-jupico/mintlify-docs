@@ -22,7 +22,13 @@
 .jupico-sandbox button:hover { background: #f0f0f1; }
 .jupico-sandbox button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .jupico-sandbox button:disabled { opacity: .65; cursor: progress; }
-.jupico-sandbox span:empty { display: none; }
+.jupico-sandbox span:empty, .jupico-card-guidance:empty { display: none; }
+.jupico-card-guidance {
+  flex-basis: 100%;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
 .dark .jupico-sandbox { color: #d4d4d8; }
 .dark .jupico-sandbox button { background: #27272a; border-color: #52525b; color: #fafafa; }
 .dark .jupico-sandbox button:hover { background: #3f3f46; }
