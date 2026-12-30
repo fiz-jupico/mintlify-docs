@@ -1,4 +1,4 @@
-.jupico-sandbox {
+.jupico-playground-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -9,7 +9,7 @@
   color: #52525b;
 }
 
-.jupico-sandbox button {
+.jupico-playground-tools button {
   padding: .5rem .75rem;
   border-radius: .55rem;
   border: 1px solid #d4d4d8;
@@ -19,16 +19,18 @@
   cursor: pointer;
 }
 
-.jupico-sandbox button:hover { background: #f0f0f1; }
-.jupico-sandbox button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.jupico-sandbox button:disabled { opacity: .65; cursor: progress; }
-.jupico-sandbox span:empty, .jupico-card-guidance:empty { display: none; }
+.jupico-playground-tools button:hover { background: #f0f0f1; }
+.jupico-playground-tools button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.jupico-playground-tools button:disabled { opacity: .65; cursor: progress; }
+.jupico-playground-tools span:empty, .jupico-card-guidance:empty { display: none; }
 .jupico-card-guidance {
   flex-basis: 100%;
   line-height: 1.55;
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
-.dark .jupico-sandbox { color: #d4d4d8; }
-.dark .jupico-sandbox button { background: #27272a; border-color: #52525b; color: #fafafa; }
-.dark .jupico-sandbox button:hover { background: #3f3f46; }
+.dark .jupico-playground-tools { color: #d4d4d8; }
+.dark .jupico-playground-tools button { background: #27272a; border-color: #52525b; color: #fafafa; }
+.dark .jupico-playground-tools button:hover { background: #3f3f46; }
+
+.jupico-sale-action { padding: .625rem .75rem; }
