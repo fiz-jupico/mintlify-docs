@@ -103,6 +103,7 @@ Keep the returned IDs when [updating an invite](/api-reference/onboarding-invite
 - Fee configuration is **optional** — the invite defaults to the product fee template if no fees are specified.
 - Invites can be created via **Backoffice** (manual, ops-assisted workflows) or the **Invites API** (automated, embedded workflows).
 - Backoffice invites are trackable; links generated outside Backoffice are not.
+- Invites expire. Check `expiresAt` in the create response or in [List onboarding invites](/api-reference/query/list-onboarding-invites). The date can move later as the merchant works on the application, so read it again instead of storing it. After that date, the invite's status is `expired`.
 
 ## Tradeoffs
 

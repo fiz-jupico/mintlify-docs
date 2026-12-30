@@ -60,7 +60,7 @@ On card sale, authorization and capture, `taxAmount` must be less than `amount`.
 | Amex, Discover | 50% |
 | Any other or unknown brand | 18% |
 
-When any item in `items` has a `taxRate`, the check uses the items' tax over the items' subtotal instead. A tax above the limit returns `400` with the code `tx_cc_taxAmount_exceeded`.
+When any item in `items` has a `taxRate`, the check uses the items' tax over the items' subtotal instead. A tax above the limit returns `400` with the code `taxAmount_exceeded`.
 
 ## Fields by endpoint
 

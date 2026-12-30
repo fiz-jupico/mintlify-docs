@@ -157,6 +157,8 @@ Subscriptions emit two families of events. Lifecycle events track the subscripti
 
 Handle `onSubscriptionExecutionFailed` explicitly: it is how you find out a customer's payment method needs updating before the next cycle.
 
+When a card charge fails, Jupico retries it. After three failed attempts on the same charge, the subscription's status changes to `paused` and its `pauseReason` is `max_retries`. You can see both fields in [List subscriptions](/api-reference/query/list-subscriptions).
+
 <Warning>
   Subscription events are opt-in. New products are subscribed to the onboarding events only, so you must ask your Jupico account team to enable the subscription and subscription execution events for your product. Until they do, the events are never sent and are not queued for later. See [Subscribing to events](/api-reference/webhooks#subscribing-to-events).
 </Warning>
