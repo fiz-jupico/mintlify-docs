@@ -43,7 +43,7 @@ If a transaction operation times out, use the matching rollback operation to bri
     Call the rollback operation **within 60 seconds** of the original transaction, with the same `subMerchantId`, `amount`, and payment token. See the credit card and eCheck rollback endpoints in the API reference.
   </Step>
   <Step title="Interpret the rollback result">
-    If the rollback succeeds, treat the original operation as reversed. If it returns `tx_cc_not_found`, look the transaction up before you retry. The original may have succeeded.
+    If the rollback succeeds, treat the original operation as reversed. If it finds no matching transaction (`tx_cc_not_found` for cards), look the transaction up before you retry. The original may have succeeded.
 
     To check, call [List transactions](/api-reference/query/list-transactions) with the `referenceId` you sent on the original request:
 
@@ -66,7 +66,7 @@ If a transaction operation times out, use the matching rollback operation to bri
 </Warning>
 
 <Warning>
-  A rollback only finds transactions from the last 60 seconds. After that it returns `tx_cc_not_found` even when the original sale went through, so retrying on that answer alone can charge the customer twice. Send a unique `referenceId` with every transaction so you can look it up later.
+  A rollback only finds transactions from the last 60 seconds. After that it finds no match even when the original sale went through, so retrying on that answer alone can charge the customer twice. Send a unique `referenceId` with every transaction so you can look it up later.
 </Warning>
 
 ## Tokenization timeouts
