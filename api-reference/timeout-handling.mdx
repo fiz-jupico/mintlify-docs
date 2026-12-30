@@ -40,10 +40,18 @@ If a transaction operation times out, use the matching rollback operation to bri
     A retry may result in a duplicate payment.
   </Step>
   <Step title="Attempt a rollback">
-    Call the rollback operation for the original transaction. See the credit card and eCheck rollback endpoints in the API reference.
+    Call the rollback operation **within 60 seconds** of the original transaction, with the same `subMerchantId`, `amount`, and payment token. See the credit card and eCheck rollback endpoints in the API reference.
   </Step>
   <Step title="Interpret the rollback result">
-    If the rollback succeeds, treat the original operation as reversed. If the rollback indicates no matching transaction, the original never occurred and can be safely retried.
+    If the rollback succeeds, treat the original operation as reversed. If it finds no matching transaction (`tx_cc_not_found` for cards), look the transaction up before you retry. The original may have succeeded.
+
+    To check, call [List transactions](/api-reference/query/list-transactions) with the `referenceId` you sent on the original request:
+
+    ```json
+    { "referenceId": "order-1042" }
+    ```
+
+    If the lookup returns a successful transaction, don't charge again. If you sent the rollback within 60 seconds and the lookup returns nothing, the original didn't go through and you can retry.
   </Step>
   <Step title="Preserve context">
     Log the original request, `X-Request-ID` (if received), and rollback response.
@@ -55,6 +63,10 @@ If a transaction operation times out, use the matching rollback operation to bri
 
 <Warning>
   Do not treat a transaction timeout as a decline. The transaction may still have succeeded.
+</Warning>
+
+<Warning>
+  A rollback only finds transactions from the last 60 seconds. After that it finds no match even when the original sale went through, so retrying on that answer alone can charge the customer twice. Send a unique `referenceId` with every transaction so you can look it up later.
 </Warning>
 
 ## Tokenization timeouts
