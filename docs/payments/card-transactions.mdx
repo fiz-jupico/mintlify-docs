@@ -106,6 +106,8 @@ A rollback — also called a communications or system reversal — is generated 
 
 **When to generate:** Generate a rollback for every transaction request that does not receive a response, to prevent unintended charges or double-billing.
 
+**Time limit:** Send the rollback within 60 seconds of the original transaction. A later rollback returns `tx_cc_not_found` even if the original succeeded. See [Transaction timeouts](/api-reference/timeout-handling#transaction-timeouts) for how to check before you retry.
+
 **API reference:** [Rollback — POST /v1/transactions/creditcard/rollback](/api-reference/card-transactions/roll-back-a-card-transaction)
 
 <Warning>
