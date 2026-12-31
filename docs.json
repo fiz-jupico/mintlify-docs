@@ -60,7 +60,8 @@
                 "group": "Cards",
                 "pages": [
                   "docs/payments/cards/card-tokenization",
-                  "docs/payments/cards/bin-lookup"
+                  "docs/payments/cards/bin-lookup",
+                  "docs/payments/cards/3d-secure"
                 ]
               },
               {

@@ -1,0 +1,205 @@
+---
+title: "3D Secure: Authenticate Card Payments with Jupico"
+sidebarTitle: "3D Secure"
+description: "Ask the card issuer to verify the cardholder before you charge. Turn on 3D Secure, request it in a browser session, and handle each result."
+keywords:
+  - "3DS"
+  - "3D Secure"
+  - "3DS2"
+  - "Visa Secure"
+  - "Mastercard Identity Check"
+  - "authentication"
+  - "challenge"
+  - "liability shift"
+noindex: false
+---
+
+<Warning>
+  **Draft for review, not published.** Ten numbered notes marked **[To confirm]** show what isn't settled yet. Approving this page doesn't confirm those points.
+</Warning>
+
+3D Secure (3DS) lets the card issuer verify the cardholder before Jupico charges the card. Visa calls it Visa Secure, and Mastercard calls it Mastercard Identity Check. Jupico runs the check inside the hosted payment page or the card web component, so you don't integrate with a separate 3DS provider or send authentication data yourself.
+
+Use this guide to turn on 3DS, request it from a web component checkout, and handle payments that don't pass.
+
+## How 3DS works
+
+The check runs after the customer submits their card and before the payment is processed. The issuer, not Jupico or the merchant, decides which path the customer sees.
+
+| Path | What the customer sees |
+| --- | --- |
+| Approved silently | Nothing except a short pause. |
+| Device check | Nothing except a pause. A hidden check runs in the browser first, and the issuer may still ask for a challenge. |
+| Challenge | A **3D Secure Verification** window opens over the page, and the customer confirms with their bank. On a phone, the window fills the screen. |
+
+Jupico takes the payment only when the issuer approves the authentication. If the issuer denies or rejects it, there is no charge and no transaction. **[To confirm 1: the payment is also refused when the issuer only records an attempt or can't authenticate the card.]**
+
+## Where 3DS runs
+
+| Payment | 3DS |
+| --- | --- |
+| [Payment links](/docs/hosted/payment-links) and [hosted checkout](/docs/hosted/checkout) | Runs when 3DS is on for the merchant. No code changes. |
+| [Invoices](/docs/hosted/invoicing) and [subscription](/docs/hosted/subscriptions) pages | **[To confirm 2: 3DS runs here the same way as on payment links.]** |
+| [Card web component](/docs/payments/web-components) (`<tokenization-form>`) | Runs when 3DS is on for the merchant and your backend [requests it in the session](#request-3ds-in-a-web-component-checkout). |
+| [Apple Pay and Google Pay](/docs/payments/wallets) | Doesn't run. Wallet payments follow the wallet's own flow. |
+| Stored cards, recurring charges, and [raw card tokenization](/docs/payments/cards/card-tokenization#tokenize-raw-card-data) | Doesn't run. The customer isn't in a Jupico card form. |
+
+3DS covers Visa and Mastercard cards. **[To confirm 3: whether American Express and Discover are covered, whether other cards continue without 3DS, and whether coverage varies by processor or country.]** Don't treat an approved payment as proof that the cardholder was authenticated.
+
+## Turn on 3DS
+
+3DS is off until Jupico turns it on. Contact your Jupico account team and say which merchants need it. Jupico can turn it on for:
+
+- **One merchant:** applies to that submerchant only.
+- **A product:** sets the default for merchants you onboard later. Ask separately for merchants that already exist.
+
+3DS is part of [Enhanced Card Verification](/docs/operations/enhanced-card-verification). If Enhanced Card Verification is turned off for a merchant, 3DS turns off with it.
+
+**[To confirm 4: what 3DS costs, and whether a merchant needs a review before it's turned on.]**
+
+<Info>
+  If you use the card web component, send your account team every domain where the form appears before you go live. The browser can block the challenge window on a domain that Jupico hasn't allowed. **[To confirm 5: whether each domain has to be allowed before launch.]**
+</Info>
+
+## Request 3DS in a web component checkout
+
+Hosted pages need no code. For your own checkout, add `threeDSecure` to the browser session that you already create.
+
+<Steps>
+  <Step title="Request 3DS when you create the session">
+    Call [Create a browser session](/api-reference/session/create-a-browser-session) from your backend with `cardTokenization.threeDSecure`.
+
+    ```bash
+    curl --location 'https://sandbox-platform.jupico.com/v1/sessions/browser/authorize' \
+      --header 'Content-Type: application/json' \
+      --user "$API_USERNAME:$API_PASSWORD" \
+      --data '{
+        "subMerchantId": "<your-submerchant-id>",
+        "cardTokenization": {
+          "enabled": true,
+          "threeDSecure": {
+            "enabled": true,
+            "purchaseInfo": {
+              "amount": 125.50,
+              "currency": "USD"
+            }
+          }
+        }
+      }'
+    ```
+
+    | Field | Type | Description |
+    | --- | --- | --- |
+    | `threeDSecure.enabled` | Boolean | Set to `true` to request 3DS for this session. |
+    | `threeDSecure.purchaseInfo.amount` | Number | The amount that you will charge, in major currency units. For example, `125.50` is \$125.50. |
+    | `threeDSecure.purchaseInfo.currency` | String | Three-letter currency code, such as `USD`. |
+
+    The issuer sees this amount, so it must match the payment. If the total changes, create a new session and render the form again.
+  </Step>
+  <Step title="Render the card form">
+    Pass `data.sessions` to `<tokenization-form>` as usual. The component opens the challenge window, waits for the issuer, and closes the window for you. See [Web components](/docs/payments/web-components).
+  </Step>
+  <Step title="Charge the card">
+    Send the one-time token to your backend and create a [sale](/api-reference/card-transactions/process-a-card-sale) or an [authorization](/api-reference/card-transactions/authorize-a-card). Don't add authentication values to the request. Jupico passes the result to the processor, and a later capture keeps it.
+  </Step>
+</Steps>
+
+You decide per session whether to request 3DS. For example, you could request it only above an amount that you choose. **[To confirm 6: a card payment continues without 3DS when your session doesn't request it.]** On hosted pages, 3DS follows the merchant's setting for every payment.
+
+## Handle the result
+
+Check for a failed authentication in two places: the component's error callback and your sale or authorization response.
+
+### In the browser
+
+`validation-error` reports 3DS problems with a code that starts with `3DS_`, in `event.error.code`. The form stays on the page, so the customer can try again or use another card.
+
+```javascript
+tokenizationForm.submitSuccess = function (event) {
+  // Send event.oneTimeToken to your backend.
+};
+
+tokenizationForm.validationError = function (event) {
+  const code = String(event?.error?.code ?? "");
+
+  if (code === "3DS_CHALLENGE_CANCELLED") {
+    showMessage("Verification was cancelled. Try again or use another card.");
+  } else if (code.startsWith("3DS_")) {
+    showMessage("Your bank couldn't verify this payment. Try again or use another card.");
+  } else {
+    showMessage("Check your card details and try again.");
+  }
+};
+```
+
+| Code | Meaning |
+| --- | --- |
+| `3DS_CHALLENGE_CANCELLED` | The customer closed the challenge window. |
+| `3DS_AUTH_DENIED`, `3DS_AUTH_REJECTED`, `3DS_AUTH_FAILED`, `3DS_AUTH_UNABLE` | The issuer didn't approve the authentication after the device check. |
+| `3DS_CHECK_AUTH_ERROR` | The challenge ended without an approval, or the result couldn't be read. When the issuer gave an answer, `error.details.status` is `denied`, `pending`, or `not-found`. |
+| `3DS_AUTH_ERROR` | The authentication request failed. |
+
+If the issuer is still working when the challenge window closes, the component checks again every 5 minutes, up to 3 times. Neither callback runs in that time. Show a waiting message and don't submit the form again.
+
+### On your backend
+
+<Warning>
+  `submit-success` doesn't prove that the cardholder was authenticated. When the issuer refuses a card without a device check or challenge, the component still returns a one-time token, and Jupico refuses the sale or authorization that uses it.
+</Warning>
+
+Always read the API response before you fulfill an order. A payment refused for 3DS returns the message `Browser session 3ds info not found.`, and no transaction is created. **[To confirm 7: the HTTP status and error code for this refusal.]** Ask the customer to enter the card again or use another one. Don't retry with the same token.
+
+A response of `tx_cc_declined_3ds_required` is different: the payment reached the issuer without 3DS, and the issuer requires it. Ask the customer to pay again through a card form that requests 3DS. If the merchant doesn't have 3DS, contact your Jupico account team.
+
+## Disputes and liability
+
+When a payment is authenticated, liability for a fraud dispute can move from the merchant to the card issuer. It isn't guaranteed. Card network rules decide each case, and some payments and merchant types are excluded. **[To confirm 8: the liability wording in this section.]**
+
+3DS doesn't help with disputes that aren't about fraud, such as an item that never arrived or a customer who changed their mind. Keep signed agreements, receipts, and proof of delivery for those.
+
+The API response doesn't say whether a payment was authenticated. **[To confirm 9: where a Service Provider can see the 3DS result for a payment.]**
+
+## Test your integration
+
+3DS is currently turned off for sandbox simulator merchants, so a sandbox session returns 3DS as off even when you request it. **[To confirm 10: when 3DS testing returns to sandbox, and which test cards to use.]** You can still test these parts in sandbox:
+
+- A card payment completes when your session includes `threeDSecure`.
+- Your page shows the right message for each `3DS_` code. Call your `validationError` handler with a sample event.
+- Your backend handles `tx_cc_declined_3ds_required`. Use the [trigger amount](/api-reference/environments-testing-data#declines) `90.38`.
+
+Before launch, run a small live payment for a merchant with 3DS on, then void it.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="3DS never runs">
+    3DS is probably off for the merchant. In that case Jupico creates the session without an error and leaves 3DS out. To check while you test, decode the session on your backend:
+
+    ```javascript
+    const session = JSON.parse(
+      Buffer.from(response.data.sessions.data, "base64").toString("utf8")
+    );
+    console.log(session.tokenization?.threeDSecure?.enabled);
+    ```
+
+    If it prints `false`, ask your Jupico account team to turn on 3DS for that submerchant. Use this only for debugging. The session's structure can change, so don't build logic on it.
+  </Accordion>
+  <Accordion title="The challenge window is blank or never finishes">
+    Check the browser console for a blocked frame. If you see one, send your account team the exact domain of your checkout page, including the subdomain.
+  </Accordion>
+  <Accordion title="The customer isn't asked for a code">
+    This is normal. Many authentications are approved silently, and the issuer decides when to challenge.
+  </Accordion>
+</AccordionGroup>
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="Enhanced Card Verification" icon="shield-check" href="/docs/operations/enhanced-card-verification">
+    Pass or decline payments automatically on address and CVV results.
+  </Card>
+
+  <Card title="Card testing" icon="robot" href="/docs/operations/card-testing">
+    Protect your checkout from scripts that try stolen cards.
+  </Card>
+</CardGroup>
